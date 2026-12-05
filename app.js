@@ -13,9 +13,10 @@ if (fs.existsSync(".env")) {
 // ============================================================================
 import { attachWebSocketServer as attachV1 } from "./ws/v1/attachWebSocketServer.js";
 import { attachWebSocketServer as attachV2 } from "./ws/v2/attachWebSocketServer.js";
+import { attachWebSocketServer as attachV3 } from "./ws/v3/attachWebSocketServer.js";
 
-// Hook your chosen engine here: attachV1 (classic broadcast) or attachV2 (targeted lines)
-const attachWebSocketServer = attachV2;
+// V3: one OID-indexed Map for all live connections; roomNumber is display metadata.
+const attachWebSocketServer = attachV3;
 
 const PORT = Number(process.env.PORT) || 3001;
 const publicDir = fileURLToPath(new URL("./public/", import.meta.url));
@@ -49,6 +50,10 @@ const server = http.createServer((req, res) => {
   else if (path === "/v4/dr" || path === "/v4/dr/") req.url = "/v4/dr/index.html";
   else if (path === "/v4/display" || path === "/v4/display/") req.url = "/v4/display/index.html";
   else if (path === "/v4/mobile" || path === "/v4/mobile/") req.url = "/v4/mobile/index.html";
+  else if (path === "/v5" || path === "/v5/") req.url = "/v5/index.html";
+  else if (path === "/v5/dr" || path === "/v5/dr/") req.url = "/v5/dr/index.html";
+  else if (path === "/v5/display" || path === "/v5/display/") req.url = "/v5/display/index.html";
+  else if (path === "/v5/mobile" || path === "/v5/mobile/") req.url = "/v5/mobile/index.html";
   else if (path === "/tv" || path === "/tv/") req.url = "/tv/index.html";
   else if (path === "/mobile" || path === "/mobile/") req.url = "/mobile/index.html";
   else if (path === "/desktop" || path === "/desktop/") req.url = "/desktop/index.html";
