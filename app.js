@@ -6,8 +6,9 @@ import sirv from "sirv";
 if (fs.existsSync(".env")) {
   process.loadEnvFile();
 }
-// V6 frontend uses the new single-Map WebSocket backend in ws/v4.
-import { attachWebSocketServer } from "./ws/v4/attachWebSocketServer.js";
+// Keep the existing product WebSocket server intact; the lab gets its own isolated endpoint.
+import { attachWebSocketServer as attachV4 } from "./ws/v4/attachWebSocketServer.js";
+import { attachWebSocketServer as attachV5Lab } from "./ws/v5/attachWebSocketServer.js";
 
 const PORT = Number(process.env.PORT) || 3001;
 const publicDir = fileURLToPath(new URL("./public/", import.meta.url));
@@ -49,6 +50,7 @@ const server = http.createServer((req, res) => {
   else if (path === "/v6/dr" || path === "/v6/dr/") req.url = "/v6/dr/index.html";
   else if (path === "/v6/display" || path === "/v6/display/") req.url = "/v6/display/index.html";
   else if (path === "/v6/mobile" || path === "/v6/mobile/") req.url = "/v6/mobile/index.html";
+  else if (path === "/ws-lab" || path === "/ws-lab/") req.url = "/ws-lab/index.html";
   else if (path === "/tv" || path === "/tv/") req.url = "/tv/index.html";
   else if (path === "/mobile" || path === "/mobile/") req.url = "/mobile/index.html";
   else if (path === "/desktop" || path === "/desktop/") req.url = "/desktop/index.html";
@@ -56,8 +58,13 @@ const server = http.createServer((req, res) => {
   serveStatic(req, res);
 });
 
-// Attach the real-time clinic WebSocket subsystem
-attachWebSocketServer(server);
+// Existing product endpoint remains /ws; the isolated test bench uses /ws-lab-socket.
+attachV4(server);
+attachV5Lab(server);
+server.on("upgrade", (req, socket) => {
+  const url = new URL(req.url, "http://localhost");
+  if (!["/ws", "/ws-lab-socket"].includes(url.pathname)) socket.destroy();
+});
 
 server.listen(PORT, "0.0.0.0", () => {
   console.log(`CareCall Server listening on http://0.0.0.0:${PORT}`);
