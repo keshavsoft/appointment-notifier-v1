@@ -59,7 +59,7 @@ const server = http.createServer((req, res) => {
 });
 
 // Existing product endpoint remains /ws; the isolated test bench uses /ws-lab-socket.
-attachV4(server);
+// attachV4(server);
 attachV5Lab(server);
 server.on("upgrade", (req, socket) => {
   const url = new URL(req.url, "http://localhost");
