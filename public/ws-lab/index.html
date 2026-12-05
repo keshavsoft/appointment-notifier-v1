@@ -3,88 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b1220">
-  <title>CareCall — WebSocket Test Bench</title>
-  <link rel="stylesheet" href="./style.css">
+  <meta name="theme-color" content="#081321">
+  <title>CareCall — WebSocket Lab</title>
+  <style>
+    :root{color-scheme:dark;--bg:#081321;--panel:#101f32;--line:#263e58;--text:#eaf3ff;--muted:#9aadc2;--cyan:#55c7f2;--green:#55d6a5;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);background:radial-gradient(circle at 15% 0%,#123b58 0,transparent 34rem),linear-gradient(160deg,#081321,#050c15)}
+    a{color:inherit;text-decoration:none}.topbar,main,footer{width:min(1080px,calc(100% - 36px));margin:auto}.topbar{padding:30px 0 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-size:13px;letter-spacing:.16em;color:var(--cyan);font-weight:900}.top-link{color:var(--muted);font-size:13px;padding:9px 13px;border:1px solid var(--line);border-radius:999px}.top-link:hover{border-color:var(--cyan);color:var(--text)}
+    main{padding:64px 0 72px}.eyebrow{margin:0 0 10px;color:var(--cyan);font-size:11px;font-weight:900;letter-spacing:.2em;text-transform:uppercase}h1{margin:0;font-size:clamp(34px,6vw,58px);letter-spacing:-.055em} .lead{max-width:650px;color:var(--muted);font-size:16px;line-height:1.65;margin:14px 0 34px}.versions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.version{min-height:245px;padding:26px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#13263d,#0d1929);display:flex;flex-direction:column;align-items:flex-start;transition:transform .18s,border-color .18s,box-shadow .18s}.version:hover,.version:focus-visible{transform:translateY(-4px);border-color:var(--cyan);box-shadow:0 22px 55px #0005;outline:none}.version.v2:hover,.version.v2:focus-visible{border-color:var(--green)}.version-top{width:100%;display:flex;justify-content:space-between;align-items:center}.version-number{font-size:13px;font-weight:900;letter-spacing:.12em;color:var(--cyan);background:#55c7f21a;padding:7px 11px;border-radius:999px}.v2 .version-number{color:var(--green);background:#55d6a51a}.version-icon{font-size:30px}.version h2{font-size:25px;margin:24px 0 8px}.version p{color:var(--muted);line-height:1.6;margin:0 0 22px;max-width:460px}.cta{margin-top:auto;font-weight:800;color:var(--cyan)}.v2 .cta{color:var(--green)}footer{border-top:1px solid var(--line);padding:18px 0 28px;color:#7389a2;font-size:12px}
+    @media(max-width:680px){.topbar{align-items:flex-start}.versions{grid-template-columns:1fr}main{padding:42px 0 52px}.version{min-height:215px}}
+  </style>
 </head>
 <body>
-  <header class="topbar">
-    <div>
-      <p class="eyebrow">CARECALL / ENGINEERING</p>
-      <h1>WebSocket Test Bench</h1>
-      <p class="subhead">Inspect connections, send message contracts, and observe real server responses.</p>
-    </div>
-    <div class="server-state"><span id="serverDot" class="dot"></span><span id="serverState">No test connections</span></div>
-  </header>
-
+  <header class="topbar"><div class="brand">CARECALL / ENGINEERING</div><a class="top-link" href="/">← CareCall Home</a></header>
   <main>
-    <section class="panel">
-      <div class="section-heading"><div><p class="eyebrow">01 / CLIENTS</p><h2>Create connections</h2></div><span class="hint">Each button creates an independent WebSocket</span></div>
-      <div class="connect-actions">
-        <button class="role-button display" data-connect="display"><span class="role-icon">▣</span><span><b>Connect Display</b><small>role=display</small></span></button>
-        <button class="role-button doctor" data-connect="dr"><span class="role-icon">✚</span><span><b>Connect Doctor</b><small>role=dr</small></span></button>
-        <button class="role-button mobile" data-connect="mobile"><span class="role-icon">▯</span><span><b>Connect Mobile</b><small>role=mobile</small></span></button>
-      </div>
-      <div class="section-heading compact"><h3>Connections created in this browser</h3><span id="connectionCount" class="count">0</span></div>
-      <div id="clients" class="client-list empty-state">No connections yet. Create a Display or Doctor connection above.</div>
-    </section>
-
-    <section class="grid-two">
-      <section class="panel">
-        <div class="section-heading"><div><p class="eyebrow">02 / DISCOVERY</p><h2>Online connections</h2></div></div>
-        <label for="activeClient">Send request from</label>
-        <select id="activeClient" disabled><option value="">Connect a client first</option></select>
-        <button id="getConnections" class="primary" disabled>Get Online Connections</button>
-        <p class="hint">Sends <code>getConnections</code>. The response is the server's current view of its single Map.</p>
-        <pre id="connectionsJson" class="json-view">Waiting for connectionsList response…</pre>
-      </section>
-
-      <section class="panel">
-        <div class="section-heading"><div><p class="eyebrow">03 / DISPLAY SELECTION</p><h2>Update display</h2></div></div>
-        <label for="displayOid">Display OID</label>
-        <input id="displayOid" placeholder="Paste OID from connected response">
-        <label for="displayId">Display ID</label>
-        <input id="displayId" placeholder="DISPLAY-001">
-        <button id="updateDisplay" class="primary" disabled>Send updateDisplay</button>
-        <p class="hint">Doctor/mobile connection sends the two display identifiers. Server validates both and returns <code>displayUpdated</code>.</p>
-      </section>
-    </section>
-
-    <section class="grid-two">
-      <section class="panel">
-        <div class="section-heading"><div><p class="eyebrow">04 / TARGETED MESSAGE</p><h2>Send token to display</h2></div></div>
-        <label for="callDisplayId">Target Display ID</label>
-        <input id="callDisplayId" placeholder="DISPLAY-001">
-        <label for="tokenNumber">Token number</label>
-        <input id="tokenNumber" inputmode="numeric" maxlength="3" value="25">
-        <button id="sendCall" class="primary" disabled>Send call</button>
-        <p class="hint">The doctor/mobile sends only the target Display ID and token number. No room and no target OID.</p>
-      </section>
-      <section class="panel">
-        <div class="section-heading"><div><p class="eyebrow">05 / GLOBAL MESSAGE</p><h2>Broadcast announcement</h2></div></div>
-        <label for="globalNumber">Announcement number</label>
-        <input id="globalNumber" inputmode="numeric" maxlength="3" value="7">
-        <button id="sendGlobal" class="primary" disabled>Broadcast to all displays</button>
-        <p class="hint">The server sends this message to every active connection with <code>role=display</code>.</p>
-      </section>
-    </section>
-
-    <section class="panel">
-      <div class="section-heading"><div><p class="eyebrow">06 / RAW PROTOCOL</p><h2>Send arbitrary JSON</h2></div></div>
-      <label for="rawJson">Message body</label>
-      <textarea id="rawJson" spellcheck="false">{
-  "type": "ping"
-}</textarea>
-      <div class="inline-actions"><button id="sendRaw" class="primary" disabled>Send JSON</button><button id="formatJson" class="secondary">Format JSON</button><button id="copyRaw" class="secondary">Copy JSON</button></div>
-      <p class="hint">Useful for testing malformed messages, unknown message types, and future message contracts.</p>
-    </section>
-
-    <section class="panel log-panel">
-      <div class="section-heading"><div><p class="eyebrow">07 / OBSERVABILITY</p><h2>Message log</h2></div><div class="inline-actions"><button id="copyLog" class="secondary">Copy log</button><button id="clearLog" class="secondary">Clear log</button></div></div>
-      <div id="messageLog" class="message-log"><div class="empty-state">Incoming and outgoing JSON will appear here.</div></div>
+    <p class="eyebrow">Protocol workspace</p>
+    <h1>WebSocket Lab</h1>
+    <p class="lead">Choose a lab version. V1 preserves the original single-page test bench. V2 separates Socket Lines, Display, and Doctor into focused tabs while using the existing WebSocket test endpoint.</p>
+    <section class="versions" aria-label="WebSocket Lab versions">
+      <a class="version v1" href="/ws-lab/v1/">
+        <div class="version-top"><span class="version-number">VERSION 01</span><span class="version-icon">⌁</span></div>
+        <h2>WebSocket Lab V1</h2>
+        <p>Original test bench. Create connections, inspect server responses, send messages, and review the complete message log on one page.</p>
+        <span class="cta">Open V1 →</span>
+      </a>
+      <a class="version v2" href="/ws-lab/v2/">
+        <div class="version-top"><span class="version-number">VERSION 02 · NEW</span><span class="version-icon">⌘</span></div>
+        <h2>WebSocket Lab V2</h2>
+        <p>Focused frontend with three tabs: Socket Lines, Display, and Doctor. Shared connection state and message logging keep the experiments organized.</p>
+        <span class="cta">Open V2 →</span>
+      </a>
     </section>
   </main>
-  <footer>CareCall WebSocket Lab · Experimental protocol client · Not the production clinic interface</footer>
-  <script type="module" src="./app.js"></script>
+  <footer>CareCall WebSocket Lab · Frontend versions · Existing WebSocket backend</footer>
 </body>
 </html>

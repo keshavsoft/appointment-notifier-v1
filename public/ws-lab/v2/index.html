@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1422">
+  <title>CareCall — WebSocket Lab V2</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-block">
+      <a class="back-link" href="/ws-lab/">← Lab versions</a><a class="back-link" href="/">CareCall</a>
+      <div>
+        <p class="eyebrow">ENGINEERING / PROTOCOL WORKBENCH</p>
+        <h1>WebSocket Lab <span>V2</span></h1>
+      </div>
+    </div>
+    <div class="connection-status"><span id="statusDot" class="status-dot"></span><span id="statusText">No active test connections</span></div>
+  </header>
+
+  <main>
+    <nav class="tabs" aria-label="WebSocket Lab sections" role="tablist">
+      <button class="tab active" id="tab-socket-lines" role="tab" aria-selected="true" aria-controls="panel-socket-lines" data-tab="socket-lines">01&nbsp; Socket Lines</button>
+      <button class="tab" id="tab-display" role="tab" aria-selected="false" aria-controls="panel-display" data-tab="display">02&nbsp; Display</button>
+      <button class="tab" id="tab-doctor" role="tab" aria-selected="false" aria-controls="panel-doctor" data-tab="doctor">03&nbsp; Doctor</button>
+    </nav>
+
+    <section class="tab-panel active" id="panel-socket-lines" role="tabpanel" aria-labelledby="tab-socket-lines">
+      <div class="panel-heading">
+        <div><p class="eyebrow">LIVE CONNECTION REGISTRY</p><h2>Socket Lines</h2><p class="muted">Create test connections and inspect the complete list returned by the server.</p></div>
+        <button id="refreshConnections" class="button secondary">Get Online Connections</button>
+      </div>
+
+      <div class="connect-grid">
+        <button class="connect-card display-card" data-connect-role="display"><span class="connect-icon">▣</span><span><b>Connect Display</b><small>role: display</small></span><span class="plus">+</span></button>
+        <button class="connect-card doctor-card" data-connect-role="dr"><span class="connect-icon">✚</span><span><b>Connect Doctor</b><small>role: dr</small></span><span class="plus">+</span></button>
+        <button class="connect-card mobile-card" data-connect-role="mobile"><span class="connect-icon">▯</span><span><b>Connect Mobile</b><small>role: mobile</small></span><span class="plus">+</span></button>
+      </div>
+
+      <div class="summary-row">
+        <div class="summary-card"><small>Total online</small><strong id="count-total">0</strong></div>
+        <div class="summary-card"><small>Displays</small><strong id="count-display">0</strong></div>
+        <div class="summary-card"><small>Doctors</small><strong id="count-dr">0</strong></div>
+        <div class="summary-card"><small>Mobile</small><strong id="count-mobile">0</strong></div>
+      </div>
+
+      <div class="section-title"><div><h3>Online connections</h3><p class="muted">No filters. The server response is shown as received.</p></div><span id="registryState" class="small-state">Waiting for request</span></div>
+      <pre id="connectionsJson" class="json-box">Click “Get Online Connections” to request the server's current registry.</pre>
+
+      <div class="section-title"><div><h3>Connections created in this browser</h3><p class="muted">These are the actual local WebSocket objects controlled by this test page.</p></div><span id="localConnectionCount" class="small-state">0 local</span></div>
+      <div id="localConnections" class="connection-list empty-state">No connections created yet.</div>
+
+      <div class="section-title"><div><h3>Message log</h3><p class="muted">All three tabs share this chronological log.</p></div><div class="button-row"><button id="copyLog" class="button secondary small-button">Copy log</button><button id="clearLog" class="button secondary small-button">Clear log</button></div></div>
+      <div id="messageLog" class="message-log empty-state">Incoming and outgoing messages will appear here.</div>
+    </section>
+
+    <section class="tab-panel" id="panel-display" role="tabpanel" aria-labelledby="tab-display" hidden>
+      <div class="panel-heading"><div><p class="eyebrow">DISPLAY CLIENT</p><h2>Display</h2><p class="muted">Connect one or more display clients and inspect messages delivered to them.</p></div><button id="connectDisplay" class="button primary">Connect Display</button></div>
+      <div class="field-grid">
+        <div class="field"><label for="displayClientSelect">Display connection</label><select id="displayClientSelect"><option value="">No display connection</option></select></div>
+        <div class="field"><label>Connection details</label><div id="displayDetails" class="detail-box">Connect a display to see its server-assigned identifiers.</div></div>
+      </div>
+      <div class="section-title"><div><h3>Messages received by this display</h3><p class="muted">This panel shows the actual messages delivered over the selected WebSocket.</p></div><button id="clearDisplayMessages" class="button secondary small-button">Clear display messages</button></div>
+      <div id="displayMessages" class="message-list empty-state">No display messages received yet.</div>
+      <div class="section-title"><div><h3>Send a protocol ping</h3><p class="muted">A small connectivity check using the existing ping message.</p></div></div>
+      <button id="displayPing" class="button secondary" disabled>Send ping</button>
+    </section>
+
+    <section class="tab-panel" id="panel-doctor" role="tabpanel" aria-labelledby="tab-doctor" hidden>
+      <div class="panel-heading"><div><p class="eyebrow">DOCTOR CLIENT</p><h2>Doctor</h2><p class="muted">Connect a doctor, request online connections, select a display, and send test messages.</p></div><button id="connectDoctor" class="button primary">Connect Doctor</button></div>
+      <div class="field-grid">
+        <div class="field"><label for="doctorClientSelect">Doctor connection</label><select id="doctorClientSelect"><option value="">No doctor connection</option></select></div>
+        <div class="field"><label>Connection details</label><div id="doctorDetails" class="detail-box">Connect a doctor to see its server-assigned identifiers.</div></div>
+      </div>
+
+      <div class="work-card">
+        <div class="section-title"><div><h3>1. Discover displays</h3><p class="muted">Request the complete online connection list from the server.</p></div></div>
+        <button id="doctorGetConnections" class="button secondary" disabled>Get Online Connections</button>
+        <pre id="doctorConnectionsJson" class="json-box compact-json">Waiting for connectionsList response.</pre>
+      </div>
+
+      <div class="work-card">
+        <div class="section-title"><div><h3>2. Select a display</h3><p class="muted">The selected display's OID and Display ID are sent to the existing updateDisplay operation.</p></div></div>
+        <div class="field-grid">
+          <div class="field"><label for="targetDisplay">Online display</label><select id="targetDisplay"><option value="">Request online connections first</option></select></div>
+          <div class="field"><label>Selected identifiers</label><div id="targetDisplayDetails" class="detail-box">No display selected.</div></div>
+        </div>
+        <button id="updateDisplay" class="button primary" disabled>Send updateDisplay</button>
+        <div id="selectionResult" class="result-line">No display selection sent yet.</div>
+      </div>
+
+      <div class="work-card">
+        <div class="section-title"><div><h3>3. Send a token</h3><p class="muted">Uses the existing call contract: Display ID and token number.</p></div></div>
+        <div class="field-grid">
+          <div class="field"><label for="tokenNumber">Token number</label><input id="tokenNumber" inputmode="numeric" maxlength="3" value="25"></div>
+          <div class="field field-action"><label>&nbsp;</label><button id="sendCall" class="button primary" disabled>Send call to selected display</button></div>
+        </div>
+      </div>
+
+      <div class="work-card">
+        <div class="section-title"><div><h3>4. Global announcement</h3><p class="muted">Broadcasts to every online display, according to the current backend contract.</p></div></div>
+        <div class="field-grid">
+          <div class="field"><label for="globalNumber">Announcement number</label><input id="globalNumber" inputmode="numeric" maxlength="3" value="7"></div>
+          <div class="field field-action"><label>&nbsp;</label><button id="sendGlobal" class="button secondary" disabled>Broadcast to all displays</button></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>CareCall WebSocket Lab V2 · Frontend-only reorganization · Existing WebSocket backend</footer>
+  <script type="module" src="./js/index.js"></script>
+</body>
+</html>

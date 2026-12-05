@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>CareCall — WebSocket Test Bench</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">CARECALL / ENGINEERING</p>
+      <h1>WebSocket Test Bench</h1>
+      <p class="subhead">Inspect connections, send message contracts, and observe real server responses.</p>
+    </div>
+    <div class="server-state"><span id="serverDot" class="dot"></span><span id="serverState">No test connections</span></div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="section-heading"><div><p class="eyebrow">01 / CLIENTS</p><h2>Create connections</h2></div><span class="hint">Each button creates an independent WebSocket</span></div>
+      <div class="connect-actions">
+        <button class="role-button display" data-connect="display"><span class="role-icon">▣</span><span><b>Connect Display</b><small>role=display</small></span></button>
+        <button class="role-button doctor" data-connect="dr"><span class="role-icon">✚</span><span><b>Connect Doctor</b><small>role=dr</small></span></button>
+        <button class="role-button mobile" data-connect="mobile"><span class="role-icon">▯</span><span><b>Connect Mobile</b><small>role=mobile</small></span></button>
+      </div>
+      <div class="section-heading compact"><h3>Connections created in this browser</h3><span id="connectionCount" class="count">0</span></div>
+      <div id="clients" class="client-list empty-state">No connections yet. Create a Display or Doctor connection above.</div>
+    </section>
+
+    <section class="grid-two">
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">02 / DISCOVERY</p><h2>Online connections</h2></div></div>
+        <label for="activeClient">Send request from</label>
+        <select id="activeClient" disabled><option value="">Connect a client first</option></select>
+        <button id="getConnections" class="primary" disabled>Get Online Connections</button>
+        <p class="hint">Sends <code>getConnections</code>. The response is the server's current view of its single Map.</p>
+        <pre id="connectionsJson" class="json-view">Waiting for connectionsList response…</pre>
+      </section>
+
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">03 / DISPLAY SELECTION</p><h2>Update display</h2></div></div>
+        <label for="displayOid">Display OID</label>
+        <input id="displayOid" placeholder="Paste OID from connected response">
+        <label for="displayId">Display ID</label>
+        <input id="displayId" placeholder="DISPLAY-001">
+        <button id="updateDisplay" class="primary" disabled>Send updateDisplay</button>
+        <p class="hint">Doctor/mobile connection sends the two display identifiers. Server validates both and returns <code>displayUpdated</code>.</p>
+      </section>
+    </section>
+
+    <section class="grid-two">
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">04 / TARGETED MESSAGE</p><h2>Send token to display</h2></div></div>
+        <label for="callDisplayId">Target Display ID</label>
+        <input id="callDisplayId" placeholder="DISPLAY-001">
+        <label for="tokenNumber">Token number</label>
+        <input id="tokenNumber" inputmode="numeric" maxlength="3" value="25">
+        <button id="sendCall" class="primary" disabled>Send call</button>
+        <p class="hint">The doctor/mobile sends only the target Display ID and token number. No room and no target OID.</p>
+      </section>
+      <section class="panel">
+        <div class="section-heading"><div><p class="eyebrow">05 / GLOBAL MESSAGE</p><h2>Broadcast announcement</h2></div></div>
+        <label for="globalNumber">Announcement number</label>
+        <input id="globalNumber" inputmode="numeric" maxlength="3" value="7">
+        <button id="sendGlobal" class="primary" disabled>Broadcast to all displays</button>
+        <p class="hint">The server sends this message to every active connection with <code>role=display</code>.</p>
+      </section>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading"><div><p class="eyebrow">06 / RAW PROTOCOL</p><h2>Send arbitrary JSON</h2></div></div>
+      <label for="rawJson">Message body</label>
+      <textarea id="rawJson" spellcheck="false">{
+  "type": "ping"
+}</textarea>
+      <div class="inline-actions"><button id="sendRaw" class="primary" disabled>Send JSON</button><button id="formatJson" class="secondary">Format JSON</button><button id="copyRaw" class="secondary">Copy JSON</button></div>
+      <p class="hint">Useful for testing malformed messages, unknown message types, and future message contracts.</p>
+    </section>
+
+    <section class="panel log-panel">
+      <div class="section-heading"><div><p class="eyebrow">07 / OBSERVABILITY</p><h2>Message log</h2></div><div class="inline-actions"><button id="copyLog" class="secondary">Copy log</button><button id="clearLog" class="secondary">Clear log</button></div></div>
+      <div id="messageLog" class="message-log"><div class="empty-state">Incoming and outgoing JSON will appear here.</div></div>
+    </section>
+  </main>
+  <footer>CareCall WebSocket Lab · Experimental protocol client · Not the production clinic interface</footer>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
