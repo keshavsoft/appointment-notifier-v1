@@ -6,17 +6,8 @@ import sirv from "sirv";
 if (fs.existsSync(".env")) {
   process.loadEnvFile();
 }
-// ============================================================================
-// WEBSOCKET BACKEND ENGINE HOOK
-// Frontends (TV, Mobile, Desktop) connect to /ws without needing to know versions.
-// Switch the active backend engine implementation below (v1 or v2):
-// ============================================================================
-import { attachWebSocketServer as attachV1 } from "./ws/v1/attachWebSocketServer.js";
-import { attachWebSocketServer as attachV2 } from "./ws/v2/attachWebSocketServer.js";
-import { attachWebSocketServer as attachV3 } from "./ws/v3/attachWebSocketServer.js";
-
-// V3: one OID-indexed Map for all live connections; roomNumber is display metadata.
-const attachWebSocketServer = attachV3;
+// V6 frontend uses the new single-Map WebSocket backend in ws/v4.
+import { attachWebSocketServer } from "./ws/v4/attachWebSocketServer.js";
 
 const PORT = Number(process.env.PORT) || 3001;
 const publicDir = fileURLToPath(new URL("./public/", import.meta.url));
@@ -54,6 +45,10 @@ const server = http.createServer((req, res) => {
   else if (path === "/v5/dr" || path === "/v5/dr/") req.url = "/v5/dr/index.html";
   else if (path === "/v5/display" || path === "/v5/display/") req.url = "/v5/display/index.html";
   else if (path === "/v5/mobile" || path === "/v5/mobile/") req.url = "/v5/mobile/index.html";
+  else if (path === "/v6" || path === "/v6/") req.url = "/v6/index.html";
+  else if (path === "/v6/dr" || path === "/v6/dr/") req.url = "/v6/dr/index.html";
+  else if (path === "/v6/display" || path === "/v6/display/") req.url = "/v6/display/index.html";
+  else if (path === "/v6/mobile" || path === "/v6/mobile/") req.url = "/v6/mobile/index.html";
   else if (path === "/tv" || path === "/tv/") req.url = "/tv/index.html";
   else if (path === "/mobile" || path === "/mobile/") req.url = "/mobile/index.html";
   else if (path === "/desktop" || path === "/desktop/") req.url = "/desktop/index.html";
