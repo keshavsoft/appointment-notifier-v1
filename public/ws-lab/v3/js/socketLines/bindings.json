@@ -1,0 +1,6 @@
+[
+  { "event": "click", "selector": "[data-tab]", "action": "switchTab" },
+  { "event": "click", "selector": "#socketClearLogButton", "action": "clearLog" },
+  { "event": "click", "selector": "#socketCopyLogButton", "action": "copyLog" },
+  { "event": "click", "selector": ".socket-log-entry", "action": "selectLogEntry" }
+]

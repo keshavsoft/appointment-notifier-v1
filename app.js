@@ -1,71 +1,64 @@
-import http from "node:http";
 import fs from "node:fs";
-import { fileURLToPath } from "node:url";
-import sirv from "sirv";
+import { Hono } from "hono";
+import { serve } from "@hono/node-server";
+import { serveStatic } from "@hono/node-server/serve-static";
+import { attachSocketIoServer } from "./ws/v6/attachSocketIoServer.js";
 
-if (fs.existsSync(".env")) {
-  process.loadEnvFile();
-}
-// Keep the existing product WebSocket server intact; the lab gets its own isolated endpoint.
-import { attachWebSocketServer as attachV4 } from "./ws/v4/attachWebSocketServer.js";
-import { attachWebSocketServer as attachV5Lab } from "./ws/v5/attachWebSocketServer.js";
+if (fs.existsSync(".env")) process.loadEnvFile();
 
 const PORT = Number(process.env.PORT) || 3001;
-const publicDir = fileURLToPath(new URL("./public/", import.meta.url));
+const app = new Hono();
 
-const serveStatic = sirv(publicDir, {
-  dev: true,
-  extensions: ["html"],
-  setHeaders(res) {
-    res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("Cache-Control", "no-store");
-  }
+const routeAliases = new Map([
+  ["/", "/index.html"],
+  ["/v1", "/v1/index.html"], ["/v1/", "/v1/index.html"],
+  ["/v2", "/v2/index.html"], ["/v2/", "/v2/index.html"],
+  ["/v3", "/v3/index.html"], ["/v3/", "/v3/index.html"],
+  ["/v3/dr", "/v3/dr/index.html"], ["/v3/dr/", "/v3/dr/index.html"],
+  ["/v3/display", "/v3/display/index.html"], ["/v3/display/", "/v3/display/index.html"],
+  ["/v4", "/v4/index.html"], ["/v4/", "/v4/index.html"],
+  ["/v4/dr", "/v4/dr/index.html"], ["/v4/dr/", "/v4/dr/index.html"],
+  ["/v4/display", "/v4/display/index.html"], ["/v4/display/", "/v4/display/index.html"],
+  ["/v4/mobile", "/v4/mobile/index.html"], ["/v4/mobile/", "/v4/mobile/index.html"],
+  ["/v5", "/v5/index.html"], ["/v5/", "/v5/index.html"],
+  ["/v5/dr", "/v5/dr/index.html"], ["/v5/dr/", "/v5/dr/index.html"],
+  ["/v5/display", "/v5/display/index.html"], ["/v5/display/", "/v5/display/index.html"],
+  ["/v5/mobile", "/v5/mobile/index.html"], ["/v5/mobile/", "/v5/mobile/index.html"],
+  ["/v6", "/v6/index.html"], ["/v6/", "/v6/index.html"],
+  ["/v6/dr", "/v6/dr/index.html"], ["/v6/dr/", "/v6/dr/index.html"],
+  ["/v6/display", "/v6/display/index.html"], ["/v6/display/", "/v6/display/index.html"],
+  ["/v6/mobile", "/v6/mobile/index.html"], ["/v6/mobile/", "/v6/mobile/index.html"],
+  ["/ws-lab", "/ws-lab/index.html"], ["/ws-lab/", "/ws-lab/index.html"],
+  ["/ws-lab/v4", "/ws-lab/v4/index.html"], ["/ws-lab/v4/", "/ws-lab/v4/index.html"],
+  ["/ws-lab/v5", "/ws-lab/v5/index.html"], ["/ws-lab/v5/", "/ws-lab/v5/index.html"],
+  ["/ws-lab/v6", "/ws-lab/v6/index.html"], ["/ws-lab/v6/", "/ws-lab/v6/index.html"],
+  ["/tv", "/tv/index.html"], ["/tv/", "/tv/index.html"],
+  ["/mobile", "/mobile/index.html"], ["/mobile/", "/mobile/index.html"],
+  ["/desktop", "/desktop/index.html"], ["/desktop/", "/desktop/index.html"]
+]);
+
+app.use("*", async (context, next) => {
+  context.header("X-Content-Type-Options", "nosniff");
+  context.header("Cache-Control", "no-store");
+  await next();
 });
 
-const server = http.createServer((req, res) => {
-  const host = req.headers.host || "127.0.0.1";
-  const proto = req.headers["x-forwarded-proto"] || "http";
-  let path = "/";
-  try {
-    path = new URL(req.url, `${proto}://${host}`).pathname;
-  } catch {
-    path = req.url || "/";
-  }
+app.get("*", serveStatic({
+  root: "./public",
+  rewriteRequestPath: (path) => routeAliases.get(path) || path
+}));
 
-  // Clean, declarative route mapping
-  if (path === "/v1" || path === "/v1/") req.url = "/v1/index.html";
-  else if (path === "/v2" || path === "/v2/") req.url = "/v2/index.html";
-  else if (path === "/v3" || path === "/v3/") req.url = "/v3/index.html";
-  else if (path === "/v3/dr" || path === "/v3/dr/") req.url = "/v3/dr/index.html";
-  else if (path === "/v3/display" || path === "/v3/display/") req.url = "/v3/display/index.html";
-  else if (path === "/v4" || path === "/v4/") req.url = "/v4/index.html";
-  else if (path === "/v4/dr" || path === "/v4/dr/") req.url = "/v4/dr/index.html";
-  else if (path === "/v4/display" || path === "/v4/display/") req.url = "/v4/display/index.html";
-  else if (path === "/v4/mobile" || path === "/v4/mobile/") req.url = "/v4/mobile/index.html";
-  else if (path === "/v5" || path === "/v5/") req.url = "/v5/index.html";
-  else if (path === "/v5/dr" || path === "/v5/dr/") req.url = "/v5/dr/index.html";
-  else if (path === "/v5/display" || path === "/v5/display/") req.url = "/v5/display/index.html";
-  else if (path === "/v5/mobile" || path === "/v5/mobile/") req.url = "/v5/mobile/index.html";
-  else if (path === "/v6" || path === "/v6/") req.url = "/v6/index.html";
-  else if (path === "/v6/dr" || path === "/v6/dr/") req.url = "/v6/dr/index.html";
-  else if (path === "/v6/display" || path === "/v6/display/") req.url = "/v6/display/index.html";
-  else if (path === "/v6/mobile" || path === "/v6/mobile/") req.url = "/v6/mobile/index.html";
-  else if (path === "/ws-lab" || path === "/ws-lab/") req.url = "/ws-lab/index.html";
-  else if (path === "/tv" || path === "/tv/") req.url = "/tv/index.html";
-  else if (path === "/mobile" || path === "/mobile/") req.url = "/mobile/index.html";
-  else if (path === "/desktop" || path === "/desktop/") req.url = "/desktop/index.html";
-
-  serveStatic(req, res);
+const httpServer = serve({
+  fetch: app.fetch,
+  port: PORT,
+  hostname: "0.0.0.0"
 });
 
-// Existing product endpoint remains /ws; the isolated test bench uses /ws-lab-socket.
-// attachV4(server);
-attachV5Lab(server);
-server.on("upgrade", (req, socket) => {
-  const url = new URL(req.url, "http://localhost");
-  if (!["/ws", "/ws-lab-socket"].includes(url.pathname)) socket.destroy();
-});
+// Socket.IO shares the HTTP server created by the Hono Node.js adapter.
+// V8 is the active protocol; previous WebSocket versions remain untouched.
+attachSocketIoServer(httpServer);
 
-server.listen(PORT, "0.0.0.0", () => {
-  console.log(`CareCall Server listening on http://0.0.0.0:${PORT}`);
+httpServer.on("listening", () => {
+  console.log(`CareCall Hono server listening on http://0.0.0.0:${PORT}`);
+  console.log("Socket.IO endpoint: /socket.io");
 });
