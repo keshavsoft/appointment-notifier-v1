@@ -1,0 +1,5 @@
+[
+  { "event": "click", "selector": "#doctorInitButton", "action": "initDoctor" },
+  { "event": "click", "selector": "#doctorDisconnectButton", "action": "disconnectDoctor" },
+  { "event": "click", "selector": "#doctorSendInitButton", "action": "sendDoctorInit" }
+]

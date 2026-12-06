@@ -1,0 +1,6 @@
+[
+  { "event": "click", "selector": "#displayInitButton", "action": "initDisplay" },
+  { "event": "click", "selector": "#displayDisconnectButton", "action": "disconnectDisplay" },
+  { "event": "click", "selector": "#displayCopyNewChannelButton", "action": "copyNewChannel" },
+  { "event": "click", "selector": ".channel-json-copy", "action": "copyExistingChannel" }
+]

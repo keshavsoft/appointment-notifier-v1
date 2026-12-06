@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f6f9">
+  <title>CareCall — Socket.IO Lab V6</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="./styles/index.css" rel="stylesheet">
+</head>
+<body>
+  <header class="border-bottom bg-white">
+    <div class="container-fluid px-3 px-lg-4 py-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div class="d-flex align-items-center gap-3">
+        <a class="btn btn-outline-secondary btn-sm" href="/ws-lab/">← Versions</a>
+        <div>
+          <div class="eyebrow">CARECALL / MINIMAL CONNECTION PROTOCOL</div>
+          <h1 class="h4 mb-0 fw-bold">Socket.IO Lab <span class="text-primary">V6</span></h1>
+        </div>
+      </div>
+      <div class="small text-secondary" id="headerStatus"><span class="status-dot"></span> No initialized connections</div>
+    </div>
+  </header>
+
+  <main class="container-fluid px-3 px-lg-4 py-3">
+    <div id="appError" class="alert alert-danger" hidden></div>
+
+    <ul class="nav nav-tabs mb-3" role="tablist">
+      <li class="nav-item"><button class="nav-link active" id="tab-socket-lines" data-tab="socket-lines" type="button" role="tab">Socket Lines</button></li>
+      <li class="nav-item"><button class="nav-link" id="tab-display" data-tab="display" type="button" role="tab">Display</button></li>
+      <li class="nav-item"><button class="nav-link" id="tab-doctor" data-tab="doctor" type="button" role="tab">Doctor</button></li>
+    </ul>
+
+    <section id="panel-socket-lines" class="tab-panel active" role="tabpanel">
+      <div class="mb-3"><h2 class="h5 mb-1">Socket Lines</h2><p class="text-secondary mb-0 small">Socket.IO connection, initialization, and channel association messages are shown here.</p></div>
+      <div class="row g-3">
+        <div class="col-12 col-xl-5">
+          <div class="panel-card h-100">
+            <div class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom">
+              <strong class="small">Message timeline</strong>
+              <div class="d-flex gap-2"><button id="socketCopyLogButton" class="btn btn-link btn-sm p-0">Copy log</button><button id="socketClearLogButton" class="btn btn-link btn-sm p-0 text-danger">Clear</button></div>
+            </div>
+            <div id="socketLogList" class="log-list"><div class="text-secondary small py-4 text-center">Initialize a Display or Doctor to begin.</div></div>
+          </div>
+        </div>
+        <div class="col-12 col-xl-7"><div class="panel-card"><div class="editor-title"><strong>Selected message JSON</strong><span>MONACO · READ ONLY</span></div><div id="socketJsonEditorId" class="editor-host editor-tall"></div></div></div>
+      </div>
+    </section>
+
+    <section id="panel-display" class="tab-panel" role="tabpanel" hidden>
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div><h2 class="h5 mb-1">Display</h2><p class="text-secondary small mb-0">Initialize this Socket.IO to receive its identity and the server's current channel information. Click Init / Refresh again to reload the channel list.</p></div>
+        <div class="d-flex gap-2"><button id="displayInitButton" class="btn btn-primary">Init / Refresh Display</button><button id="displayDisconnectButton" class="btn btn-outline-secondary">Disconnect</button></div>
+      </div>
+      <div class="mb-2"><span id="displayStatus" class="small text-secondary">Not initialized</span></div>
+      <div class="panel-card mb-3"><div class="editor-title"><strong>Display ready</strong><span>MONACO · READ ONLY</span></div><div id="displayResponseEditorId" class="editor-host editor-large"></div></div>
+      <div class="panel-card p-3">
+        <h3 class="h6 mb-1">Doctor connection JSON</h3>
+        <p class="text-secondary small mb-3">Copy one JSON and paste it into the Doctor tab. The first creates a new channel; the others select existing channels.</p>
+        <div class="mb-3"><div class="d-flex justify-content-between align-items-center mb-2"><strong class="small">New channel</strong><span class="badge text-bg-primary" id="nextChannelBadge">Waiting for Display</span></div><div class="d-flex flex-wrap align-items-start gap-2"><pre class="json-copy-block flex-grow-1 mb-0" id="newChannelJson">Initialize Display to prepare this JSON.</pre><button id="displayCopyNewChannelButton" class="btn btn-outline-primary btn-sm">Copy JSON</button></div></div>
+        <div><strong class="small d-block mb-2">Available channels</strong><div id="availableChannelList" class="d-grid gap-2"><div class="text-secondary small">No available channels reported.</div></div></div>
+      </div>
+    </section>
+
+    <section id="panel-doctor" class="tab-panel" role="tabpanel" hidden>
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div><h2 class="h5 mb-1">Doctor</h2><p class="text-secondary small mb-0">Initialize the Doctor Socket.IO first. Then send a channel request using the JSON copied from Display.</p></div>
+        <div class="d-flex gap-2"><button id="doctorInitButton" class="btn btn-primary">Init Doctor</button><button id="doctorDisconnectButton" class="btn btn-outline-secondary">Disconnect</button></div>
+      </div>
+      <div class="mb-3"><span id="doctorStatus" class="small text-secondary">Not initialized</span></div>
+      <div class="row g-3">
+        <div class="col-12 col-xl-6"><div class="panel-card"><div class="editor-title"><strong>Incoming server message</strong><span>MONACO · READ ONLY</span></div><div id="doctorResponseEditorId" class="editor-host editor-medium"></div></div></div>
+        <div class="col-12 col-xl-6"><div class="panel-card"><div class="editor-title"><strong>Doctor channel request</strong><span>MONACO · EDITABLE JSON</span></div><div id="doctorRequestEditorId" class="editor-host editor-medium"></div><div class="p-3 border-top"><button id="doctorSendInitButton" class="btn btn-primary btn-sm">Send doctor.init</button></div></div></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    window.require = { paths: { vs: "https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs" } };
+    window.MonacoEnvironment = {
+      getWorkerUrl: function () {
+        const workerMain = "https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/base/worker/workerMain.js";
+        const workerSource = "self.MonacoEnvironment = { baseUrl: 'https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/' }; importScripts('" + workerMain + "');";
+        return "data:text/javascript;charset=utf-8," + encodeURIComponent(workerSource);
+      }
+    };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.52.2/min/vs/loader.js"></script>
+  <script type="module" src="https://keshavsoft.github.io/dom-primitive-bindings/dist/v8/min.js"></script>
+  <script type="module" src="./js/index.js"></script>
+</body>
+</html>

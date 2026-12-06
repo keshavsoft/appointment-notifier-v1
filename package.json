@@ -1,14 +1,15 @@
 {
   "name": "appointment-notifier-v1",
   "version": "1.0.1",
-  "description": "CareCall Smart Clinic Queue Notifier — Clean Version 1",
+  "description": "CareCall Smart Clinic Queue Notifier \u2014 Clean Version 1",
   "private": true,
   "type": "module",
   "scripts": {
     "start": "node app.js",
     "test:ws:v6": "node --test ws/v6/tests/*.test.js",
     "test:ws:v7": "node --test ws/v7/tests/*.test.js",
-    "test:ws:v8": "node --test ws/v8/tests/*.test.js"
+    "test:ws:v8": "node --test ws/v8/tests/*.test.js",
+    "test:socketio:v1": "node --test ws/socketio/v1/tests/*.test.js"
   },
   "engines": {
     "node": ">=20.6.0"
