@@ -1,0 +1,12 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CareCall · Display</title><link rel="stylesheet" href="./styles/app.css"></head>
+<body><header class="topbar"><a class="brand" href="./index.html"><span class="brand-mark">C</span><span>CareCall <small>COMMUNICATION LAB</small></span></a><nav><a href="./index.html">Lab home</a><a href="./doctor.html">Doctor ↗</a></nav></header>
+<main class="wrap">
+  <div class="page-heading"><div><p class="eyebrow">RECEIVING ENDPOINT</p><h1>Display</h1><p>This screen waits for messages addressed to its channels.</p></div><div id="status" class="status"><i></i> Not connected</div></div>
+  <section class="panel">
+    <div class="panel-head"><div><span class="step-label">STEP 1</span><h2>Start the Display</h2><p>Connect this browser to the CareCall server.</p></div><button id="connect" class="button primary">Initialize Display</button></div>
+    <div class="identity"><div><label>Display identity (OID)</label><code id="oid">Not assigned yet</code></div><button id="copy" class="button" disabled>Copy Doctor setup</button></div>
+  </section>
+  <section class="panel"><div class="panel-head"><div><span class="step-label">STEP 2</span><h2>Channel activity</h2><p>A channel appears when a Doctor joins this Display.</p></div><strong id="channel-count" class="count">0 channels</strong></div><div id="channels" class="empty">No channel has been created yet.</div></section>
+  <section class="panel"><div class="panel-head"><div><span class="step-label">STEP 3</span><h2>Messages received</h2><p>Only messages delivered to this Display are shown here.</p></div><button id="clear" class="button">Clear</button></div><div id="messages" class="message-list empty">Waiting for the first message…</div></section>
+  <section class="panel"><div class="panel-head"><div><span class="step-label">TRACE</span><h2>Communication story</h2><p>Events from this browser connection.</p></div></div><div id="events" class="events"></div></section>
+</main><script src="/socket.io/socket.io.js"></script><script type="module" src="./js/app.js"></script></body></html>
