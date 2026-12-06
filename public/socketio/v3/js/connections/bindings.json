@@ -1,0 +1,1 @@
+{"events":[{"event":"click","selector":"[data-view]","action":"selectView"},{"event":"click","selector":"#refreshMap","action":"refresh"},{"event":"click","selector":"#clearMap","action":"clear"}]}

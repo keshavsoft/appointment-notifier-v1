@@ -1,0 +1,5 @@
+[
+  { "event": "click", "selector": "#displayInitButton", "action": "initDisplay" },
+  { "event": "click", "selector": "#displayDisconnectButton", "action": "disconnectDisplay" },
+  { "event": "click", "selector": "#displayCopyRequestButton", "action": "copyRequest" }
+]

@@ -1,29 +1,31 @@
-# Changed files — Socket.IO V1 + Lab V4
+# CareCall Socket.IO Lab V3 — changed files
 
-This is a **changed-files-only patch** for the project archive you supplied. It does not contain the complete application.
+This patch contains only frontend files. No backend files, dependencies, or protocol handlers are changed.
 
-## Copy these paths into the project root
+## Copy these paths into your project
 
-- `app.js` — simplified application entry point.
-- `package.json` — adds `test:socketio:v1`.
-- `http/v1/` — Hono HTTP/static route setup moved out of `app.js`.
-- `ws/socketio/v1/` — versioned Socket.IO backend implementation. Existing `ws/v1` through `ws/v6` are untouched.
-- `public/ws-lab/v4/` — new compact Socket.IO frontend based on your existing Lab V3 folder discipline.
-- `public/ws-lab/index.html` — adds/points the Socket.IO Lab V4 entry card.
+1. `public/index.html` — adds the Socket.IO Lab entry link.
+2. `public/socketio/` — the standalone Socket.IO area:
+   - `index.html` — Socket.IO version selector.
+   - `v2/` — the existing V2 separate-page lab, relocated under `public/socketio/`.
+   - `v3/` — V2 workflow carried forward plus the new Connection Map experiment.
 
-## Copy procedure
+## V3 pages
 
-1. Extract this ZIP into a temporary folder.
-2. Copy the listed files/folders into your existing `appointment-notifier-v1` project, preserving paths and allowing `app.js` and `package.json` to be replaced.
-3. Do not copy or replace any other project folders.
-4. Run `npm install` only if your local dependency tree is not current; no new runtime package was added by this patch.
-5. Run `npm start` and open `/ws-lab/v4/`.
-6. Run `npm run test:socketio:v1` for the backend protocol tests.
+- `/socketio/v3/` — V3 workspace launcher.
+- `/socketio/v3/display.html` — Display workflow.
+- `/socketio/v3/doctor.html` — Doctor workflow.
+- `/socketio/v3/socket.html` — overall event log.
+- `/socketio/v3/connections.html` — visualization experiments:
+  - Topology view
+  - Display / Doctor role groups
+  - Connection table
+  - Event timeline
 
-## Notes
+## Important scope note
 
-- Socket.IO implementation is versioned at `ws/socketio/v1/`. Legacy raw-WebSocket versions under `ws/v1` through `ws/v6` are preserved.
-- Hono route/static configuration is in `http/v1/index.js`; `app.js` only loads the app, starts the HTTP server, attaches Socket.IO, and logs startup.
-- Lab V4 preserves the `bindings.json`, `actions.js`, and `index.js` pattern for Socket Lines, Display, and Doctor.
-- Display and Doctor each have side-by-side JSON editors and their own JSON event log. Socket Lines remains the overall communication log.
-- This patch preserves the agreed protocol behavior; it does not add broadcast or application-message delivery between channel members.
+The current V8 backend does not expose a server-wide connection snapshot/list event. Therefore, the V3 Connection Map is deliberately labelled as an **observed V3 Lab view**: it visualizes identities and events captured by the V3 Display/Doctor tabs in the same browser profile using local storage and BroadcastChannel. It must not be interpreted as a complete inventory of every server connection or every browser/device. A true server-wide live map would require a later read-only backend reporting event/API; this patch does not change the backend.
+
+## Test notes
+
+JavaScript syntax checks were run on the new V3 modules. HTML/CSS and asset paths were reviewed. A live browser/server integration test was not run in this environment.
