@@ -1,5 +1,5 @@
 export function buildDoctorInviteUrl(oid) {
-  const doctorUrl = new URL("/socketio/v7/doctor/", location.origin);
+  const doctorUrl = new URL("/socketio/v8/doctor/", location.origin);
   doctorUrl.searchParams.set("oid", oid);
   return doctorUrl.href;
 }

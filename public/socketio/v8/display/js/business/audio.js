@@ -1,82 +1,40 @@
 import { displayState } from "../state/store.js";
 
-function getAudioContext() {
+export function unlockDisplayAudio() {
   if (!displayState.audioCtx) {
     const Audio = window.AudioContext || window.webkitAudioContext;
-    if (Audio) displayState.audioCtx = new Audio();
+    displayState.audioCtx = Audio ? new Audio() : null;
   }
-
   if (displayState.audioCtx?.state === "suspended") {
-    try {
-      displayState.audioCtx.resume();
-    } catch (error) {
-      // The HTML audio fallback below remains available.
-    }
+    displayState.audioCtx.resume();
   }
-
-  return displayState.audioCtx;
-}
-
-export function unlockDisplayAudio() {
-  getAudioContext();
 }
 
 export function playTokenAudio(numStr) {
   const n = Number(numStr);
-  if (!Number.isFinite(n) || n < 1 || n > 99) return;
+  const ctx = displayState.audioCtx;
+  if (!isFinite(n) || n < 1 || n > 99 || !ctx) return;
 
-  const fname = n <= 10
-    ? `${n < 10 ? "0" : ""}${n}.wav`
-    : `${n}.mp3`;
+  const fname = n <= 10 ? `${n < 10 ? "0" : ""}${n}.wav` : `${n}.mp3`;
   const url = `/audio/te/${fname}`;
-  const ctx = getAudioContext();
-  const backupAudio = document.getElementById("backupAudio");
 
-  let index = 0;
-
-  function playNext() {
-    if (index >= 1) return;
-    index += 1;
-
-    if (ctx && ctx.state !== "closed") {
-      if (displayState.audioCache[url]) {
-        const source = ctx.createBufferSource();
-        source.buffer = displayState.audioCache[url];
-        source.connect(ctx.destination);
-        source.start(0);
-        return;
-      }
-
-      fetch(url)
-        .then((response) => {
-          if (!response.ok) throw new Error(`Audio request failed: ${response.status}`);
-          return response.arrayBuffer();
-        })
-        .then((buffer) => ctx.decodeAudioData(buffer))
-        .then((decoded) => {
-          displayState.audioCache[url] = decoded;
-          const source = ctx.createBufferSource();
-          source.buffer = decoded;
-          source.connect(ctx.destination);
-          source.start(0);
-        })
-        .catch(() => {
-          playWithHtmlAudio();
-        });
-      return;
-    }
-
-    playWithHtmlAudio();
+  if (displayState.audioCache[url]) {
+    const src = ctx.createBufferSource();
+    src.buffer = displayState.audioCache[url];
+    src.connect(ctx.destination);
+    src.start(0);
+    return;
   }
 
-  function playWithHtmlAudio() {
-    if (!backupAudio) return;
-    backupAudio.pause();
-    backupAudio.currentTime = 0;
-    backupAudio.src = url;
-    const result = backupAudio.play();
-    if (result && typeof result.catch === "function") result.catch(() => {});
-  }
-
-  playNext();
+  fetch(url)
+    .then((r) => r.arrayBuffer())
+    .then((buf) => ctx.decodeAudioData(buf))
+    .then((decoded) => {
+      displayState.audioCache[url] = decoded;
+      const src = ctx.createBufferSource();
+      src.buffer = decoded;
+      src.connect(ctx.destination);
+      src.start(0);
+    })
+    .catch(() => {});
 }
