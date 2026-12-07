@@ -11,7 +11,8 @@
     "test:ws:v8": "node --test ws/v8/tests/*.test.js",
     "test:socketio:v1": "node --test ws/socketio/v1/tests/*.test.js",
     "test:socketio:v2": "node --test ws/socketio/v2/tests/*.test.js",
-    "test:socketio:v3": "node --test ws/socketio/v3/tests/*.test.js"
+    "test:socketio:v3": "node --test ws/socketio/v3/tests/*.test.js",
+    "test:socketio:v4": "node --test ws/socketio/v4/tests/*.test.js"
   },
   "engines": {
     "node": ">=20.6.0"

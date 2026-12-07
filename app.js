@@ -1,6 +1,6 @@
 import { serve } from "@hono/node-server";
 import { createHttpApp } from "./http/v2/index.js";
-import { attachSocketIoServer } from "./ws/socketio/v3/attachSocketIoServer.js";
+import { attachSocketIoServer } from "./ws/socketio/v4/attachSocketIoServer.js";
 
 if (process.env.NODE_ENV !== "production" && typeof process.loadEnvFile === "function") {
   try { process.loadEnvFile(); } catch (error) {
