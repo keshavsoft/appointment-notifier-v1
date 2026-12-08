@@ -1,6 +1,6 @@
 {
-  "nextHuid": 95,
-  "nextChannelId": 17,
+  "nextHuid": 106,
+  "nextChannelId": 19,
   "displays": {
     "6097a363-5524-45dc-90e3-9d8f1c5c18a5": {
       "oid": "6097a363-5524-45dc-90e3-9d8f1c5c18a5",
@@ -145,6 +145,30 @@
       "doctorHuid": 94,
       "createdAt": "2026-12-08T12:53:17.949Z",
       "updatedAt": "2026-12-08T12:56:54.676Z"
+    },
+    "899fe66d-2a1b-4d1f-8915-e698592aa3bc": {
+      "oid": "899fe66d-2a1b-4d1f-8915-e698592aa3bc",
+      "huid": 95,
+      "channelId": null,
+      "doctorHuid": null,
+      "createdAt": "2026-12-08T14:35:49.870Z",
+      "updatedAt": "2026-12-08T14:35:49.870Z"
+    },
+    "00a41f4d-6776-4ba5-bd88-5ea49d530e0c": {
+      "oid": "00a41f4d-6776-4ba5-bd88-5ea49d530e0c",
+      "huid": 99,
+      "channelId": 17,
+      "doctorHuid": 102,
+      "createdAt": "2026-12-08T14:36:56.890Z",
+      "updatedAt": "2026-12-08T14:38:06.738Z"
+    },
+    "a3370003-dd56-4b4f-9644-8049e2ba147b": {
+      "oid": "a3370003-dd56-4b4f-9644-8049e2ba147b",
+      "huid": 104,
+      "channelId": 18,
+      "doctorHuid": 105,
+      "createdAt": "2026-12-08T14:42:18.161Z",
+      "updatedAt": "2026-12-08T14:46:23.638Z"
     }
   }
 }
