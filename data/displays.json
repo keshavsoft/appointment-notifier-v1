@@ -1,5 +1,5 @@
 {
-  "nextHuid": 108,
+  "nextHuid": 111,
   "nextChannelId": 20,
   "displays": {
     "6097a363-5524-45dc-90e3-9d8f1c5c18a5": {
@@ -174,9 +174,9 @@
       "oid": "729dad7b-4ea0-40ca-b8ef-6d09193a2778",
       "huid": 106,
       "channelId": 19,
-      "doctorHuid": 107,
+      "doctorHuid": 109,
       "createdAt": "2026-12-08T16:26:34.138Z",
-      "updatedAt": "2026-12-08T16:27:33.699Z"
+      "updatedAt": "2026-12-08T16:44:00.756Z"
     }
   }
 }
