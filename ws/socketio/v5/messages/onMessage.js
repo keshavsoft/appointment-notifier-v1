@@ -1,6 +1,7 @@
 import { initializeDisplay, initializeDoctor } from "./initialize.js";
 import { doctorJoinChannel } from "./doctorJoinChannel.js";
 import { handleChannelMessage } from "./channelMessage.js";
+import { detachDisplayChannel, switchDisplayChannel, retireDisplay } from "./displayManage.js";
 import { getActiveConnection } from "../registry.js";
 import { sendError } from "../utils/send.js";
 
@@ -13,6 +14,12 @@ export function onMessage(message, socket, options = {}) {
     case "display.init":
     case "display.register":
       return initializeDisplay(socket, message, options);
+    case "display.channel.detach":
+      return detachDisplayChannel(socket, options);
+    case "display.channel.switch":
+      return switchDisplayChannel(message, socket, options);
+    case "display.retire":
+      return retireDisplay(socket, options);
     case "doctor.init":
       return initializeDoctor(socket, options);
     case "doctor.channel.join":

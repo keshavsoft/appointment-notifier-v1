@@ -36,6 +36,22 @@ export function removeFromChannels(socket) {
   }
 }
 
+export function detachChannel(channelId, socket) {
+  const numericId = Number(channelId);
+  const channel = channels.get(numericId);
+  if (!channel) return;
+  if (socket) {
+    channel.members.delete(socket);
+    socket.leave(`channel:${numericId}`);
+  }
+  if (channel.display?.socket === socket) {
+    channel.display = null;
+  }
+  if (channel.members.size === 0) {
+    channels.delete(numericId);
+  }
+}
+
 export function resetChannels() {
   channels.clear();
 }

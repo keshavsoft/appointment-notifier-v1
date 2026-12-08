@@ -84,6 +84,41 @@ export function createDisplayStore(filePath = DEFAULT_STORE_PATH) {
     return record;
   }
 
+  function detachChannelFromDisplay(oid) {
+    const store = load();
+    const record = store.displays[String(oid || "").trim()];
+    if (!record) return null;
+    record.channelId = null;
+    record.doctorHuid = null;
+    record.updatedAt = new Date().toISOString();
+    save();
+    return record;
+  }
+
+  function setChannelForDisplay(oid, channelId) {
+    const store = load();
+    const record = store.displays[String(oid || "").trim()];
+    const numericId = Number(channelId);
+    if (!record || !Number.isSafeInteger(numericId) || numericId < 1) return null;
+    record.channelId = numericId;
+    record.doctorHuid = null;
+    if (store.nextChannelId <= numericId) {
+      store.nextChannelId = numericId + 1;
+    }
+    record.updatedAt = new Date().toISOString();
+    save();
+    return record;
+  }
+
+  function deleteDisplay(oid) {
+    const store = load();
+    const key = String(oid || "").trim();
+    if (!key || !store.displays[key]) return false;
+    delete store.displays[key];
+    save();
+    return true;
+  }
+
   function listDisplays() {
     return Object.values(load().displays).map((record) => ({ ...record }));
   }
@@ -103,6 +138,9 @@ export function createDisplayStore(filePath = DEFAULT_STORE_PATH) {
     createDisplay,
     allocateHuid,
     assignChannelToDisplay,
+    detachChannelFromDisplay,
+    setChannelForDisplay,
+    deleteDisplay,
     listDisplays,
     peekNextChannelId,
     reset
