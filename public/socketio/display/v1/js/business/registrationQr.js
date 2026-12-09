@@ -1,5 +1,6 @@
+const doctorUrl = new URL("/socketio/doctor/v1/index.html", location.origin);
+
 export function buildDoctorInviteUrl(oid) {
-  const doctorUrl = new URL("/socketio/doctor/v20/index.html", location.origin);
   doctorUrl.searchParams.set("oid", oid);
   return doctorUrl.href;
 }
@@ -21,4 +22,4 @@ export function renderQrCode(container, url) {
   }
 
   container.textContent = "QR library unavailable. Copy the OID or URL below.";
-}
+};
