@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="te">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#081522">
+  <title>Doctor Console | CareCall V14</title>
+  <link rel="stylesheet" href="../../v13/doctor/css/base/reset.css">
+  <link rel="stylesheet" href="../../v13/doctor/css/header/header.css">
+  <link rel="stylesheet" href="../../v13/doctor/css/status/status.css">
+  <link rel="stylesheet" href="../../v13/doctor/css/activeCard/activeCard.css">
+  <link rel="stylesheet" href="../../v13/doctor/css/keypad/card.css">
+  <link rel="stylesheet" href="../../v13/doctor/css/keypad/display.css">
+  <link rel="stylesheet" href="../../v13/doctor/css/keypad/grid.css">
+  <link rel="stylesheet" href="../../v13/doctor/css/keypad/actions.css">
+  <link rel="stylesheet" href="../../v13/doctor/css/modal/modal.css">
+  <style>
+    :root{color-scheme:dark;--bg:#081522;--panel:#101f31;--panel2:#14263b;--line:#29445f;--text:#f3f7fc;--muted:#9aadc1;--blue:#45c4ff;--green:#45d6a2;--red:#ff7180}
+    *{box-sizing:border-box}
+    html,body{width:100%;height:100%;margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Telugu",sans-serif;overflow:hidden}
+    body{overscroll-behavior:none}
+    .app#appContainer{width:min(100%,560px);height:100dvh;height:100svh;margin:0 auto;padding: max(8px,env(safe-area-inset-top)) 12px max(8px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:9px;overflow:hidden}
+    #drHeader{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;margin:0;padding:0;border:0;min-height:54px}
+    #drBrandGroup{display:none!important}#drHeaderActions{display:grid;grid-template-columns:1fr auto;gap:8px;width:100%;align-items:stretch}
+    #btnChangeKey,#drBackLink,.status-pill{min-height:52px;border:1px solid var(--line);border-radius:15px;background:var(--panel2);color:var(--text);display:flex;align-items:center;justify-content:center;text-align:center;padding:8px 12px;font-size:clamp(14px,3.8vw,17px);font-weight:750;text-decoration:none;line-height:1.2;gap:7px;min-width:0}
+    #btnChangeKey{border-color:#287eaa;color:#a9e5ff;cursor:pointer}
+    #badgeKeyText{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    #drBackLink{min-width:76px;color:#c8d7e7}
+    .status-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+    .status-pill{min-width:0;min-height:46px;font-size:clamp(12px,3.3vw,15px);padding:7px 8px;color:var(--muted);white-space:normal}
+    .status-pill i{width:10px;height:10px;flex:0 0 10px;border-radius:50%;background:#8292a5;box-shadow:0 0 10px currentColor}
+    .active-card,.card#dialerCard{margin:0;background:linear-gradient(145deg,#122238,#0e1a2c);border:1px solid var(--line);border-radius:20px;box-shadow:0 8px 24px #0002;min-width:0}
+    .active-card{padding:10px 12px;min-height:94px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+    .active-header{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}
+    .active-badge,.active-elapsed{font-size:clamp(11px,3vw,14px);font-weight:800;letter-spacing:.02em}
+    .active-badge{color:var(--blue)}.active-elapsed{color:var(--muted);text-align:right}
+    .active-body{display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+    .active-token-group{display:flex;align-items:center;gap:12px;min-width:0}
+    .active-num{font-size:clamp(30px,9vw,44px);font-weight:900;line-height:1;color:#fff}
+    .active-words{font-size:clamp(14px,4vw,19px);font-weight:750;color:#a9c9ff;line-height:1.25}
+    .active-actions{flex:0 0 auto}
+    #btnRecall{min-height:46px;padding:8px 12px;border:1px solid #3b6688;border-radius:13px;background:#18334d;color:#bfeaff;font-size:13px;font-weight:750}
+    .card#dialerCard{flex:1;min-height:0;padding:10px;display:flex;flex-direction:column;gap:8px;overflow:hidden}
+    #cardTop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:38px}
+    #nextLabel{font-size:clamp(12px,3.2vw,15px);font-weight:850;color:var(--muted);letter-spacing:.04em}
+    #btnQuickNext{min-height:42px;padding:7px 13px;border:1px solid #287eaa;border-radius:13px;background:#12334a;color:#a9e5ff;font-size:14px;font-weight:850;white-space:nowrap}
+    .number-display{height:48px;min-height:48px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line);font-size:clamp(27px,8vw,38px);font-weight:900;color:#fff}
+    .keypad{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(44px,1fr));gap:7px}
+    .keypad button{min-width:0;min-height:44px;border:1px solid #34465d;border-radius:15px;background:linear-gradient(145deg,#1a2a40,#111d30);color:#fff;font-size:clamp(23px,6vw,30px);font-weight:850;touch-action:manipulation;box-shadow:inset 0 1px #ffffff0b}
+    .keypad button:active,#btnQuickNext:active,#btnRecall:active,#btnSend:active,#btnChangeKey:active{transform:scale(.98);filter:brightness(1.2)}
+    .keypad .key-clear,.keypad .key-back{font-size:21px;color:#a9dfff}
+    #btnSend{width:100%;min-height:52px;flex:0 0 52px;border:0;border-radius:15px;background:linear-gradient(100deg,#078bc7,#16a7d8);color:white;font-size:17px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:12px}
+    #btnSend:disabled,#btnRecall:disabled{opacity:.42;filter:saturate(.5)}
+    .feedback{min-height:16px;max-height:30px;overflow:hidden;text-align:center;font-size:12px;color:var(--muted)}
+    .modal-overlay{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:18px;background:#020912c9;backdrop-filter:blur(8px)}
+    .modal-overlay.show{display:flex}
+    .modal-card{width:min(100%,440px);max-height:90dvh;overflow:auto;padding:20px;border:1px solid #365574;border-radius:22px;background:#102238;box-shadow:0 20px 60px #0008}
+    .modal-title{font-size:20px;line-height:1.35;margin:0 0 8px}.modal-desc{font-size:14px;line-height:1.5;color:var(--muted);margin:0 0 14px}
+    #displayIdInput{width:100%;min-height:90px;resize:vertical;border:1px solid #3b5874;border-radius:13px;background:#091725;color:white;padding:12px;font:inherit;font-size:16px}
+    .modal-btn-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+    .modal-btn-row button{min-height:50px;border-radius:13px;border:1px solid #287eaa;background:#123a55;color:#c7efff;font-size:15px;font-weight:800}
+    #btnCloseModal{background:#1a293b;border-color:#40536a;color:#d6e0eb}
+    @media(max-height:690px){.app#appContainer{gap:6px;padding-top:max(5px,env(safe-area-inset-top));padding-bottom:max(5px,env(safe-area-inset-bottom))}#drHeaderActions button,#drBackLink{min-height:45px}.status-pill{min-height:39px}.active-card{min-height:80px;padding:7px 10px}.card#dialerCard{padding:8px;gap:6px}.number-display{height:38px;min-height:38px}.keypad{gap:5px;grid-template-rows:repeat(4,minmax(38px,1fr))}.keypad button{min-height:38px;border-radius:12px}#btnSend{min-height:46px;flex-basis:46px}.feedback{min-height:10px}}
+  </style>
+</head>
+<body>
+  <div class="app" id="appContainer">
+    <header id="drHeader">
+      <div id="drBrandGroup"><p class="brand" id="brandLogo">Care<span>Call V14</span></p><h1 id="drTitle">డాక్టర్ కన్సోల్</h1></div>
+      <div id="drHeaderActions">
+        <button class="key-badge" id="btnChangeKey" type="button"><span>📺 Display / Channel</span><b id="badgeKeyText">ఎంచుకోలేదు</b></button>
+        <a href="/" id="drBackLink" title="Home">⌂ Home</a>
+      </div>
+    </header>
+
+    <div class="status-row" id="statusRow">
+      <span class="status-pill" id="serverStatus" role="status" aria-live="polite"><i></i>కనెక్ట్ అవుతోంది…</span>
+      <span class="status-pill" id="pairedStatus" role="status" aria-live="polite"><i></i>ఛానల్ జత కాలేదు</span>
+    </div>
+
+    <section class="active-card" id="activeCard">
+      <div class="active-header" id="activeHeader">
+        <span class="active-badge" id="activeBadge"><i class="live-dot"></i>ప్రస్తుత టోకెన్ · NOW SERVING</span>
+        <span class="active-elapsed" id="activeElapsed">వేచి ఉంది…</span>
+      </div>
+      <div class="active-body" id="activeBody">
+        <div class="active-token-group" id="activeTokenGroup"><span class="active-num" id="activeNum">--</span><span class="active-words" id="activeWords">కాల్ కోసం వేచి ఉంది</span></div>
+        <div class="active-actions" id="activeActions"><button type="button" class="btn-recall" id="btnRecall" title="మళ్లీ డిస్‌ప్లేలో పిలవండి" disabled><span>🔔 మళ్లీ పిలవండి</span></button></div>
+      </div>
+    </section>
+
+    <div class="card" id="dialerCard">
+      <div class="card-top" id="cardTop"><span class="label" id="nextLabel">తదుపరి టోకెన్ · NEXT TOKEN</span><button type="button" class="btn-quick-next" id="btnQuickNext">+1 తదుపరి</button></div>
+      <output class="number-display" id="dialedNumber">—</output>
+      <div class="keypad" id="keypadGrid">
+        <button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button>
+        <button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button>
+        <button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button>
+        <button type="button" class="key-clear" id="btnClear">C</button><button type="button" data-digit="0">0</button><button type="button" class="key-back" id="btnBack">⌫</button>
+      </div>
+      <button class="send-button" id="btnSend" type="button" disabled><span>డిస్‌ప్లేకి పంపండి</span><b>→</b></button>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="keyModal" aria-hidden="true">
+    <div class="modal-card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 class="modal-title" id="modalTitle">📺 డిస్‌ప్లే ఛానల్‌ను జత చేయండి</h2>
+      <p class="modal-desc" id="modalDesc">QR ద్వారా వచ్చిన Display URL / UUID ఇవ్వండి లేదా Display పై కనిపించే Channel ID నమోదు చేయండి.</p>
+      <textarea id="displayIdInput" placeholder="Display URL / UUID లేదా Channel ID (ఉదా: 19)" spellcheck="false"></textarea>
+      <div id="modalError" role="alert"></div>
+      <div class="modal-btn-row"><button type="button" id="btnSaveKey">ఛానల్‌లో చేరండి (Join)</button><button type="button" id="btnCloseModal">మూసివేయండి</button></div>
+    </div>
+  </div>
+
+  <script src="/socket.io/v7/socket.io.js"></script>
+  <script type="module" src="../../v13/doctor/js/index.js"></script>
+</body>
+</html>

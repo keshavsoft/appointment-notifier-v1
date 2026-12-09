@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="te">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#081522">
+  <title>Doctor Console | CareCall V17</title>
+  <link rel="stylesheet" href="../../v13/doctor/css/base/reset.css">
+  <link rel="stylesheet" href="../../v13/doctor/css/header/header.css">
+  <link rel="stylesheet" href="../../v13/doctor/css/status/status.css">
+  <link rel="stylesheet" href="../../v13/doctor/css/activeCard/activeCard.css">
+  <link rel="stylesheet" href="../../v13/doctor/css/keypad/card.css">
+  <link rel="stylesheet" href="../../v13/doctor/css/keypad/display.css">
+  <link rel="stylesheet" href="../../v13/doctor/css/keypad/grid.css">
+  <link rel="stylesheet" href="../../v13/doctor/css/keypad/actions.css">
+  <link rel="stylesheet" href="../../v13/doctor/css/modal/modal.css">
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #081522;
+      --panel: #101f31;
+      --panel2: #172a40;
+      --line: #29445f;
+      --text: #f3f7fc;
+      --muted: #9aadc1;
+      --blue: #45c4ff;
+      --green: #45d6a2;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%; height: 100%; margin: 0; overflow: hidden;
+      background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, "Noto Sans Telugu", sans-serif;
+    }
+    body { overscroll-behavior: none; }
+    .app#appContainer {
+      width: min(100%, 560px);
+      height: 100vh; height: 100dvh; height: 100svh;
+      margin: 0 auto;
+      padding: max(7px, env(safe-area-inset-top)) 10px max(7px, env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; gap: 8px; overflow: hidden;
+    }
+
+    /* Compact four-action toolbar */
+    #drHeader {
+      display: block; flex: 0 0 auto; min-height: 0;
+      margin: 0; padding: 0; border: 0;
+    }
+    #drBrandGroup { display: none !important; }
+    #drHeaderActions {
+      width: 100%; display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px; align-items: stretch;
+    }
+    .top-action {
+      min-width: 0; min-height: 54px; padding: 5px 3px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px; border: 1px solid var(--line); border-radius: 14px;
+      background: linear-gradient(145deg, #192d44, #102034);
+      color: var(--text); text-decoration: none; text-align: center;
+      font: inherit; font-size: 12px; font-weight: 800; line-height: 1.1;
+      touch-action: manipulation; cursor: pointer;
+    }
+    .top-action .action-icon { font-size: 21px; line-height: 1.1; }
+    .top-action:active { transform: scale(.97); filter: brightness(1.2); }
+    #btnChangeDisplay { border-color: #287eaa; color: #a9e5ff; }
+    #btnChangeChannel { border-color: #237b68; color: #8ce8c4; }
+    #serverStatus {
+      min-width: 0; min-height: 54px; padding: 5px 3px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      border: 1px solid #287eaa; border-radius: 14px;
+      background: #102c40; color: #a9e5ff;
+      font: inherit; font-size: 11px; font-weight: 850; line-height: 1.1;
+      text-align: center; touch-action: manipulation; cursor: pointer;
+    }
+    #serverStatus .server-icon { font-size: 20px; line-height: 1; }
+    #serverStatus span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #serverStatus i, #pairedStatus i {
+      width: 9px; height: 9px; flex: 0 0 9px; border-radius: 50%;
+      background: #8797a8; box-shadow: 0 0 9px currentColor;
+    }
+    #serverStatus.connected { border-color: #237b68; background: #10352f; color: #8ce8c4; }
+    #serverStatus.connected i { background: #45d6a2; }
+    #serverStatus.offline { border-color: #8c4350; background: #351d2a; color: #ff9ba5; }
+    #serverStatus.offline i { background: #ff7180; }
+
+    .status-row { display: none !important; }
+    .active-card, .card#dialerCard {
+      margin: 0; min-width: 0;
+      background: linear-gradient(145deg, #122238, #0e1a2c);
+      border: 1px solid var(--line); border-radius: 19px;
+      box-shadow: 0 8px 24px #0002;
+    }
+    .active-card {
+      flex: 0 0 auto; min-height: 91px; padding: 9px 11px;
+      display: flex; flex-direction: column; justify-content: center; gap: 7px;
+    }
+    .active-header { display: flex; justify-content: space-between; align-items: center; gap: 7px; min-width: 0; }
+    .active-badge, .active-elapsed { font-size: clamp(10px, 2.9vw, 13px); font-weight: 850; }
+    .active-badge { color: var(--blue); }
+    .active-elapsed { color: var(--muted); text-align: right; }
+    .active-body { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; }
+    .active-token-group { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .active-num { font-size: clamp(30px, 8.5vw, 43px); font-weight: 900; line-height: 1; color: #fff; }
+    .active-words { font-size: clamp(13px, 3.7vw, 18px); font-weight: 750; color: #a9c9ff; line-height: 1.2; }
+    .active-actions { flex: 0 0 auto; }
+    #btnRecall {
+      min-height: 43px; padding: 7px 10px; border: 1px solid #3b6688;
+      border-radius: 12px; background: #18334d; color: #bfeaff;
+      font-size: 12px; font-weight: 800;
+    }
+    .card#dialerCard {
+      flex: 1 1 auto; min-height: 0; padding: 9px;
+      display: flex; flex-direction: column; gap: 7px; overflow: hidden;
+    }
+    #cardTop { display: flex; align-items: center; justify-content: space-between; gap: 7px; min-height: 35px; }
+    #nextLabel { font-size: clamp(11px, 3vw, 14px); font-weight: 850; color: var(--muted); letter-spacing: .025em; }
+    #btnQuickNext {
+      min-height: 40px; padding: 6px 11px; border: 1px solid #287eaa;
+      border-radius: 12px; background: #12334a; color: #a9e5ff;
+      font-size: 13px; font-weight: 850; white-space: nowrap;
+    }
+    .number-display {
+      height: 43px; min-height: 43px; display: flex; align-items: center; justify-content: center;
+      border-bottom: 1px solid var(--line); font-size: clamp(27px, 7.5vw, 36px);
+      font-weight: 900; color: #fff;
+    }
+    .keypad {
+      flex: 1 1 auto; min-height: 0; display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(4, minmax(40px, 1fr)); gap: 6px;
+    }
+    .keypad button {
+      min-width: 0; min-height: 40px; border: 1px solid #34465d; border-radius: 14px;
+      background: linear-gradient(145deg, #1a2a40, #111d30); color: #fff;
+      font-size: clamp(22px, 6vw, 29px); font-weight: 850; touch-action: manipulation;
+      box-shadow: inset 0 1px #ffffff0b;
+    }
+    .keypad button:active, #btnQuickNext:active, #btnRecall:active, #btnSend:active { transform: scale(.98); filter: brightness(1.2); }
+    .keypad .key-clear, .keypad .key-back { font-size: 20px; color: #a9dfff; }
+    #btnSend {
+      width: 100%; min-height: 49px; flex: 0 0 49px; border: 0; border-radius: 14px;
+      background: linear-gradient(100deg, #078bc7, #16a7d8); color: #fff;
+      font-size: 16px; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+    #btnSend:disabled, #btnRecall:disabled { opacity: .42; filter: saturate(.5); }
+    .feedback { min-height: 14px; max-height: 23px; overflow: hidden; text-align: center; font-size: 11px; color: var(--muted); }
+
+    .modal-overlay { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; padding: 16px; background: #020912d4; backdrop-filter: blur(8px); }
+    .modal-overlay.active { display: flex; }
+    .modal-card { width: min(100%, 440px); max-height: 88dvh; overflow: auto; padding: 18px; border: 1px solid #365574; border-radius: 20px; background: #102238; box-shadow: 0 20px 60px #0008; }
+    .modal-title { font-size: 19px; line-height: 1.3; margin: 0 0 7px; }
+    .modal-desc { font-size: 13px; line-height: 1.45; color: var(--muted); margin: 0 0 12px; }
+    #displayIdInput { width: 100%; min-height: 86px; resize: vertical; border: 1px solid #3b5874; border-radius: 12px; background: #091725; color: #fff; padding: 11px; font: inherit; font-size: 16px; }
+    .modal-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .modal-btn-row button { min-height: 49px; border-radius: 12px; border: 1px solid #287eaa; background: #123a55; color: #c7efff; font-size: 14px; font-weight: 800; }
+    #btnCloseModal { background: #1a293b; border-color: #40536a; color: #d6e0eb; }
+    #modalError { color: #ff9ba5; font-size: 13px; margin-top: 7px; }
+
+    @media (max-height: 700px) {
+      .app#appContainer { gap: 6px; padding-top: max(5px, env(safe-area-inset-top)); padding-bottom: max(5px, env(safe-area-inset-bottom)); }
+      .top-action { min-height: 47px; }
+      .top-action .action-icon { font-size: 18px; }
+      #serverStatus { min-height: 47px; }
+      #serverStatus .server-icon { font-size: 18px; }
+      .active-card { min-height: 76px; padding: 7px 9px; }
+      .card#dialerCard { padding: 7px; gap: 5px; }
+      .number-display { height: 36px; min-height: 36px; }
+      .keypad { gap: 5px; grid-template-rows: repeat(4, minmax(36px, 1fr)); }
+      .keypad button { min-height: 36px; border-radius: 11px; }
+      #btnSend { min-height: 44px; flex-basis: 44px; }
+      .feedback { min-height: 10px; }
+    }
+  
+    /* V17: reclaim vertical space and keep connection identity in the toolbar. */
+    #drHeaderActions { gap: 5px; }
+    .top-action, #serverStatus {
+      min-height: 46px; padding: 3px 2px; border-radius: 9px;
+      border-width: 1px; box-shadow: none;
+    }
+    .top-action .action-icon, #serverStatus .server-icon { font-size: 17px; }
+    .top-action span:last-child { font-size: 11px; white-space: nowrap; }
+    .top-action b { font-size: 12px; font-weight: 900; }
+    #serverStatus { flex-direction: row; gap: 5px; font-size: 10px; }
+    #serverStatus .server-icon { font-size: 12px; }
+    #serverStatus span { font-size: 10px; }
+    #statusRow { display: none !important; height: 0 !important; margin: 0 !important; padding: 0 !important; }
+    .active-card {
+      min-height: 0; padding: 3px 2px; gap: 4px;
+      border: 0 !important; border-radius: 0 !important;
+      box-shadow: none !important; background: transparent !important;
+    }
+    .active-header { padding: 0 2px; }
+    .active-body { padding: 0 2px; }
+    .card#dialerCard {
+      padding: 0; gap: 5px; border: 0 !important; border-radius: 0 !important;
+      box-shadow: none !important; background: transparent !important;
+    }
+    #cardTop { min-height: 32px; padding: 0 2px; }
+    #dialedNumber { border: 0; height: 36px; min-height: 36px; }
+    .keypad { gap: 5px; }
+    .keypad button { border-radius: 9px; box-shadow: none; }
+    #btnSend { border-radius: 10px; }
+    .feedback { margin: 0; }
+
+  </style>
+</head>
+<body>
+  <main class="app" id="appContainer">
+    <header id="drHeader">
+      <div id="drBrandGroup">
+        <p class="brand" id="brandLogo">Care<span>Call V17</span></p>
+        <h1 id="drTitle">డాక్టర్ కన్సోల్</h1>
+      </div>
+      <nav id="drHeaderActions" aria-label="Doctor navigation">
+        <a class="top-action" id="drHomeLink" href="/" title="Home">
+          <span class="action-icon" aria-hidden="true">⌂</span><span>Home</span>
+        </a>
+        <button class="top-action" id="btnChangeDisplay" type="button" title="Select display" onclick="document.getElementById('btnChangeKey').click()">
+          <span class="action-icon" aria-hidden="true">📺</span><span>Display <b id="displayValue">—</b></span>
+        </button>
+        <button class="top-action" id="btnChangeChannel" type="button" title="Select channel" onclick="document.getElementById('btnChangeKey').click()">
+          <span class="action-icon" aria-hidden="true">#</span><span>Channel <b id="channelValue">—</b></span>
+        </button>
+        <button class="server-status" id="serverStatus" type="button" role="status" aria-live="polite"
+          onclick="if (confirm('సర్వర్ కనెక్షన్‌ను మళ్లీ ప్రయత్నించాలా?')) location.reload()">
+          <span class="server-icon" aria-hidden="true">●</span><span>Connecting</span>
+        </button>
+        <button id="btnChangeKey" type="button" hidden aria-hidden="true"><span>Display / Channel</span><b id="badgeKeyText">ఎంచుకోలేదు</b></button>
+      </nav>
+    </header>
+
+
+    <div class="status-row" id="statusRow">
+      <span class="status-pill" id="pairedStatus" role="status" aria-live="polite"><i></i>ఛానల్ జత కాలేదు</span>
+    </div>
+
+    <section class="active-card" id="activeCard">
+      <div class="active-header" id="activeHeader">
+        <span class="active-badge" id="activeBadge"><i class="live-dot"></i>ప్రస్తుత టోకెన్ · NOW SERVING</span>
+        <span class="active-elapsed" id="activeElapsed">వేచి ఉంది…</span>
+      </div>
+      <div class="active-body" id="activeBody">
+        <div class="active-token-group" id="activeTokenGroup">
+          <span class="active-num" id="activeNum">--</span>
+          <span class="active-words" id="activeWords">కాల్ కోసం వేచి ఉంది</span>
+        </div>
+        <div class="active-actions" id="activeActions">
+          <button type="button" id="btnRecall" title="మళ్లీ డిస్‌ప్లేలో పిలవండి" disabled>🔔 మళ్లీ పిలవండి</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" id="dialerCard">
+      <div class="card-top" id="cardTop">
+        <span class="label" id="nextLabel">తదుపరి టోకెన్ · NEXT TOKEN</span>
+        <button type="button" id="btnQuickNext">+1 తదుపరి</button>
+      </div>
+      <output class="number-display" id="dialedNumber">—</output>
+      <div class="keypad" id="keypadGrid">
+        <button type="button" data-digit="1">1</button><button type="button" data-digit="2">2</button><button type="button" data-digit="3">3</button>
+        <button type="button" data-digit="4">4</button><button type="button" data-digit="5">5</button><button type="button" data-digit="6">6</button>
+        <button type="button" data-digit="7">7</button><button type="button" data-digit="8">8</button><button type="button" data-digit="9">9</button>
+        <button type="button" class="key-clear" id="btnClear">C</button><button type="button" data-digit="0">0</button><button type="button" class="key-back" id="btnBack">⌫</button>
+      </div>
+      <button id="btnSend" type="button" disabled><span>డిస్‌ప్లేకి పంపండి</span><b>→</b></button>
+      <div class="feedback" id="feedback" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="keyModal" aria-hidden="true">
+    <div class="modal-card" id="modalCard" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <h2 class="modal-title" id="modalTitle">📺 డిస్‌ప్లే / ఛానల్ ఎంచుకోండి</h2>
+      <p class="modal-desc" id="modalDesc">Display UUID / URL లేదా Display పై కనిపించే Channel ID నమోదు చేయండి.</p>
+      <textarea id="displayIdInput" placeholder="Display URL / UUID లేదా Channel ID (ఉదా: 21)" spellcheck="false"></textarea>
+      <div id="modalError" role="alert"></div>
+      <div class="modal-btn-row">
+        <button type="button" id="btnSaveKey">జాయిన్ అవ్వండి</button>
+        <button type="button" id="btnCloseModal">మూసివేయండి</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/socket.io/v7/socket.io.js"></script>
+  <script type="module" src="../../v13/doctor/js/index.js"></script>
+  <script>
+    // Keep the existing V13 Doctor workflow intact while exposing the V15 toolbar.
+    window.addEventListener("DOMContentLoaded", () => {
+      const status = document.getElementById("serverStatus");
+      const observer = new MutationObserver(() => {
+        const text = status.querySelector("span:last-child");
+        if (!text) return;
+        text.textContent = status.classList.contains("connected")
+          ? "Connected"
+          : status.classList.contains("offline")
+            ? "Offline"
+            : "Connecting";
+      });
+      observer.observe(status, { attributes: true, attributeFilter: ["class"] });
+      const initialText = status.querySelector("span:last-child");
+      if (initialText) initialText.textContent = status.classList.contains("connected") ? "Connected" : status.classList.contains("offline") ? "Offline" : "Connecting";
+    });
+  </script>
+
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      const source = document.getElementById("badgeKeyText");
+      const displayValue = document.getElementById("displayValue");
+      const channelValue = document.getElementById("channelValue");
+      if (!source || !displayValue || !channelValue) return;
+
+      const updateIdentity = () => {
+        const value = (source.textContent || "").trim();
+        const displayMatch = value.match(/(?:display|disp(?:lay)?\\s*#?)\\s*([\\w-]+)/i);
+        const channelMatch = value.match(/(?:channel|ch\\s*#?)\\s*([\\w-]+)/i);
+        if (displayMatch) displayValue.textContent = "#" + displayMatch[1].replace(/^#/, "");
+        if (channelMatch) channelValue.textContent = "#" + channelMatch[1].replace(/^#/, "");
+      };
+      new MutationObserver(updateIdentity).observe(source, { childList: true, subtree: true, characterData: true });
+      updateIdentity();
+    });
+  </script>
+
+</body>
+</html>
