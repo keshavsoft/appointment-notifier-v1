@@ -1,6 +1,6 @@
 import { serve } from "@hono/node-server";
 import { createHttpApp } from "./http/v2/index.js";
-import { attachSocketIoServer as attachSocketIoV7 } from "./ws/socketio/v7/attachSocketIoServer.js";
+import { attachSocketIoServer as attachSocketIoV8 } from "./ws/socketio/v8/attachSocketIoServer.js";
 
 if (process.env.NODE_ENV !== "production" && typeof process.loadEnvFile === "function") {
   try { process.loadEnvFile(); } catch (error) {
@@ -16,9 +16,9 @@ const httpServer = serve({
 });
 
 // Only the highest Socket.IO server version is attached.
-attachSocketIoV7(httpServer, { path: "/socket.io/v7" });
+attachSocketIoV8(httpServer, { path: "/socket.io/v8" });
 
 httpServer.on("listening", () => {
   console.log(`CareCall server listening on http://0.0.0.0:${PORT}`);
-  console.log("Socket.IO V7: /socket.io/v7");
+  console.log("Socket.IO V8: /socket.io/v8");
 });
