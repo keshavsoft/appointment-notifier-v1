@@ -1,6 +1,6 @@
 {
-  "nextHuid": 173,
-  "nextChannelId": 34,
+  "nextHuid": 111,
+  "nextChannelId": 20,
   "displays": {
     "6097a363-5524-45dc-90e3-9d8f1c5c18a5": {
       "oid": "6097a363-5524-45dc-90e3-9d8f1c5c18a5",
@@ -174,121 +174,9 @@
       "oid": "729dad7b-4ea0-40ca-b8ef-6d09193a2778",
       "huid": 106,
       "channelId": 19,
-      "doctorHuid": 112,
+      "doctorHuid": 109,
       "createdAt": "2026-12-08T16:26:34.138Z",
-      "updatedAt": "2026-12-08T17:01:29.031Z"
-    },
-    "905a7929-8c1a-4709-a236-cf07dc9ea299": {
-      "oid": "905a7929-8c1a-4709-a236-cf07dc9ea299",
-      "huid": 111,
-      "channelId": 20,
-      "doctorHuid": null,
-      "createdAt": "2026-12-08T17:01:22.080Z",
-      "updatedAt": "2026-12-08T17:01:22.080Z"
-    },
-    "6b5b1df2-8828-4f72-b466-1894608bdded": {
-      "oid": "6b5b1df2-8828-4f72-b466-1894608bdded",
-      "huid": 113,
-      "channelId": 21,
-      "doctorHuid": 114,
-      "createdAt": "2026-12-09T05:03:24.676Z",
-      "updatedAt": "2026-12-09T05:12:31.859Z"
-    },
-    "9bb06602-e86a-47d2-94af-f3005e01cdea": {
-      "oid": "9bb06602-e86a-47d2-94af-f3005e01cdea",
-      "huid": 115,
-      "channelId": 22,
-      "doctorHuid": 129,
-      "createdAt": "2026-12-09T05:22:20.501Z",
-      "updatedAt": "2026-12-09T05:49:59.435Z"
-    },
-    "2df891b2-7806-4f9b-ac50-f98092c3ef6c": {
-      "oid": "2df891b2-7806-4f9b-ac50-f98092c3ef6c",
-      "huid": 130,
-      "channelId": 23,
-      "doctorHuid": 139,
-      "createdAt": "2026-12-09T05:56:28.472Z",
-      "updatedAt": "2026-12-09T06:35:41.699Z"
-    },
-    "3d929993-1636-4384-8c90-7718b4b81d78": {
-      "oid": "3d929993-1636-4384-8c90-7718b4b81d78",
-      "huid": 140,
-      "channelId": 24,
-      "doctorHuid": 141,
-      "createdAt": "2026-12-09T06:36:33.432Z",
-      "updatedAt": "2026-12-09T06:48:21.113Z"
-    },
-    "377a145c-a85d-4f12-a3e9-47671c5b79b6": {
-      "oid": "377a145c-a85d-4f12-a3e9-47671c5b79b6",
-      "huid": 144,
-      "channelId": 25,
-      "doctorHuid": 148,
-      "createdAt": "2026-12-09T07:00:27.165Z",
-      "updatedAt": "2026-12-09T07:14:38.661Z"
-    },
-    "8545c360-f862-4489-9bec-7ef446f644c7": {
-      "oid": "8545c360-f862-4489-9bec-7ef446f644c7",
-      "huid": 146,
-      "channelId": 26,
-      "doctorHuid": 147,
-      "createdAt": "2026-12-09T07:11:28.370Z",
-      "updatedAt": "2026-12-09T07:12:46.239Z"
-    },
-    "33074456-94b3-44c2-97ec-d31911393547": {
-      "oid": "33074456-94b3-44c2-97ec-d31911393547",
-      "huid": 149,
-      "channelId": 27,
-      "doctorHuid": 156,
-      "createdAt": "2026-12-09T08:49:35.038Z",
-      "updatedAt": "2026-12-09T08:59:44.437Z"
-    },
-    "b7b51607-c06e-48c9-b138-5ff437544187": {
-      "oid": "b7b51607-c06e-48c9-b138-5ff437544187",
-      "huid": 153,
-      "channelId": 28,
-      "doctorHuid": 156,
-      "createdAt": "2026-12-09T08:57:14.931Z",
-      "updatedAt": "2026-12-09T08:59:53.172Z"
-    },
-    "2f30f18d-3aed-4c10-b64f-1a076f4a17ed": {
-      "oid": "2f30f18d-3aed-4c10-b64f-1a076f4a17ed",
-      "huid": 157,
-      "channelId": 29,
-      "doctorHuid": null,
-      "createdAt": "2026-12-10T06:20:22.918Z",
-      "updatedAt": "2026-12-10T06:20:22.918Z"
-    },
-    "53b87d7c-1d64-4a2d-9988-e87927d7c965": {
-      "oid": "53b87d7c-1d64-4a2d-9988-e87927d7c965",
-      "huid": 158,
-      "channelId": 30,
-      "doctorHuid": 165,
-      "createdAt": "2026-12-10T06:20:58.556Z",
-      "updatedAt": "2026-12-10T06:34:27.643Z"
-    },
-    "bd667735-beb7-4e1a-9a40-002f0602d7e2": {
-      "oid": "bd667735-beb7-4e1a-9a40-002f0602d7e2",
-      "huid": 166,
-      "channelId": 31,
-      "doctorHuid": 167,
-      "createdAt": "2026-12-10T12:18:22.638Z",
-      "updatedAt": "2026-12-10T12:18:42.829Z"
-    },
-    "34bcfd60-2ba6-40e2-89e6-d114feb0e56e": {
-      "oid": "34bcfd60-2ba6-40e2-89e6-d114feb0e56e",
-      "huid": 168,
-      "channelId": 32,
-      "doctorHuid": 170,
-      "createdAt": "2026-12-10T12:47:19.234Z",
-      "updatedAt": "2026-12-10T12:47:37.578Z"
-    },
-    "0be06dcb-f780-470d-88bb-40d9a66e000c": {
-      "oid": "0be06dcb-f780-470d-88bb-40d9a66e000c",
-      "huid": 171,
-      "channelId": 33,
-      "doctorHuid": 172,
-      "createdAt": "2026-12-11T14:10:42.753Z",
-      "updatedAt": "2026-12-11T14:11:37.564Z"
+      "updatedAt": "2026-12-08T16:44:00.756Z"
     }
   }
 }
