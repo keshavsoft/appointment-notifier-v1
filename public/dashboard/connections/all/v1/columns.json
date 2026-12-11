@@ -1,0 +1,10 @@
+[
+  { "columnName": "displayName", "label": "DISPLAY", "type": "text", "width": "130px" },
+  { "columnName": "huid", "label": "HUID", "type": "text", "width": "90px" },
+  { "columnName": "oid", "label": "OID", "type": "text", "width": "290px" },
+  { "columnName": "channelId", "label": "CHANNELID", "type": "text", "width": "110px" },
+  { "columnName": "doctorHuid", "label": "DOCTORHUID", "type": "text", "width": "130px" },
+  { "columnName": "registryState", "label": "REGISTRY", "type": "text", "width": "120px" },
+  { "columnName": "createdAt", "label": "REGISTERED AT", "type": "text", "width": "190px" },
+  { "columnName": "updatedAt", "label": "LAST UPDATED", "type": "text", "width": "190px" }
+]

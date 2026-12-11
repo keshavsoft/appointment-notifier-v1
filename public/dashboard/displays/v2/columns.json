@@ -1,0 +1,8 @@
+[
+  { "columnName": "huid", "label": "Display HUID", "type": "text", "width": "120px" },
+  { "columnName": "oid", "label": "Display OID", "type": "text", "width": "300px" },
+  { "columnName": "channelId", "label": "Channel ID", "type": "text", "width": "110px" },
+  { "columnName": "doctorHuid", "label": "Doctor HUID", "type": "text", "width": "120px" },
+  { "columnName": "socketId", "label": "Socket ID", "type": "text", "width": "260px" },
+  { "columnName": "status", "label": "Connection", "type": "text", "width": "120px" }
+]
