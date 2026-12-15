@@ -41,7 +41,10 @@
 
 <body>
     <div class="container">
-        <div class="d-flex justify-content-end my-3 d-print-none">
+        <div class="d-flex justify-content-end gap-2 my-3 d-print-none">
+            <button type="button" class="btn btn-outline-success btn-sm" onclick="downloadCSV()">CSV</button>
+            <button type="button" class="btn btn-outline-primary btn-sm" onclick="downloadJSON()">JSON</button>
+            <button type="button" class="btn btn-outline-dark btn-sm" onclick="downloadExcel()">Excel</button>
             <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()">Print</button>
         </div>
         <div id="table-container-1"></div>
@@ -54,6 +57,53 @@
     <!-- V20 Table Bundle -->
     <script type="module" src="https://keshavsoft.github.io/json-to-dom-table/dist/v21/min.js"></script>
     <script type="module" src="./index.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <script>
+        function getTable() {
+            return document.querySelector("#table-container-1 table");
+        }
+
+        function triggerDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function downloadCSV() {
+            const table = getTable();
+            if (!table) return;
+            const rows = [...table.querySelectorAll("tr")].map(tr =>
+                [...tr.querySelectorAll("th, td")]
+                    .map(cell => `"${cell.innerText.replace(/"/g, '""')}"`)
+                    .join(",")
+            );
+            triggerDownload(new Blob([rows.join("\n")], { type: "text/csv;charset=utf-8;" }), "appointments.csv");
+        }
+
+        function downloadJSON() {
+            const table = getTable();
+            if (!table) return;
+            const headers = [...table.querySelectorAll("thead th")].map(th => th.innerText.trim());
+            const data = [...table.querySelectorAll("tbody tr")].map(tr => {
+                const obj = {};
+                [...tr.querySelectorAll("td")].forEach((td, i) => {
+                    obj[headers[i] || `col_${i}`] = td.innerText.trim();
+                });
+                return obj;
+            });
+            triggerDownload(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }), "appointments.json");
+        }
+
+        function downloadExcel() {
+            const table = getTable();
+            if (!table) return;
+            const wb = XLSX.utils.table_to_book(table, { sheet: "Appointments" });
+            XLSX.writeFile(wb, "appointments.xlsx");
+        }
+    </script>
 </body>
 
 </html>

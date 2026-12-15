@@ -1,5 +1,5 @@
 import resolveFile from "../dataStore/resolveFile.js";
-import append from "../dataStore/append.js";
+import append from "../dataStore/appendWithTimeStamp.js";
 
 export default function createRedirectToShow(input) {
   const dataFilePath = resolveFile(input);
