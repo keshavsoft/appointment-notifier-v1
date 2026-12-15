@@ -29,9 +29,8 @@
             <div class="card-body">
                 <form id="clinic-form" action="/bookings/v3/clinics/create" method="POST" enctype="multipart/form-data">
                     <div class="mb-3">
-                        <label for="patientName" class="form-label">date</label>
-                        <input type="date" class="form-control" id="patientName" name="patientName"
-                            placeholder="Enter patientName..." required autofocus>
+                        <label for="date" class="form-label">date</label>
+                        <input type="date" class="form-control" id="date" name="date" required>
                     </div>
 
                     <div class="mb-3">
@@ -52,6 +51,14 @@
             </div>
         </div>
     </main>
+
+    <script>
+        const today = new Date();
+        const yyyy = today.getFullYear();
+        const mm = String(today.getMonth() + 1).padStart(2, "0");
+        const dd = String(today.getDate()).padStart(2, "0");
+        document.getElementById("date").value = `${yyyy}-${mm}-${dd}`;
+    </script>
 </body>
 
 </html>

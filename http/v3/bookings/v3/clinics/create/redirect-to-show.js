@@ -6,6 +6,7 @@ export default function createRedirectToShow(input) {
   return async c => {
     const row = await c.req.parseBody();
     await append(dataFilePath, row);
-    return c.redirect("../show/index.html", 303);
+
+    return c.redirect("/bookings/v4/show/index.html", 303);
   };
-}
+};
