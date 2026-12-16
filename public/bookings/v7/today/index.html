@@ -68,7 +68,14 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    ...
+                    <div id="receipt" class="receipt">
+                        <div class="brand">CARECALL</div>
+                        <div class="sub">APPOINTMENT TOKEN</div>
+                        <div id="qrcode" aria-label="QR code for this token"></div>
+                        <div class="token-label">YOUR TOKEN NUMBER</div>
+                        <div id="tokenDisplay" class="token-number">1234</div>
+                        <div class="footer">Please wait until your number is called.</div>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
@@ -89,6 +96,9 @@
     <script type="module" src="https://keshavsoft.github.io/json-to-dom-table/dist/v21/min.js"></script>
     <script type="module" src="./index.js"></script>
     <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
     <script>
         function getTable() {
             return document.querySelector("#table-container-1 table");

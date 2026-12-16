@@ -1,4 +1,5 @@
 import columns from "./columns.json" with { type: "json" };
+import "./qr.js";
 
 const fetchUrl = "/bookings/v4/clinics/today";
 const targetContainerId = "table-container-1";
@@ -11,6 +12,10 @@ const hookClick = () => {
 
         if (clickedControl.tagName === "BUTTON") {
             console.log("aaaaaaaaaa", clickedControl);
+            const modalEl = document.getElementById("exampleModal");
+            if (modalEl && window.bootstrap?.Modal) {
+                window.bootstrap.Modal.getOrCreateInstance(modalEl).show();
+            }
         };
 
     });
