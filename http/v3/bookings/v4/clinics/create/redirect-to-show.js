@@ -7,6 +7,6 @@ export default function createRedirectToShow(input) {
     const row = await c.req.parseBody();
     await append(dataFilePath, row);
 
-    return c.redirect("/bookings/v6/duration/index.html", 303);
+    return c.redirect("/bookings/v7/duration/index.html", 303);
   };
 };
