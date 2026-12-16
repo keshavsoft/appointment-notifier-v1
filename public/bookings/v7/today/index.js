@@ -1,6 +1,20 @@
 import columns from "./columns.json" with { type: "json" };
 
 const fetchUrl = "/bookings/v4/clinics/today";
+const targetContainerId = "table-container-1";
+
+const hookClick = () => {
+    const control = document.getElementById(targetContainerId);
+
+    control.addEventListener("click", (event) => {
+        const clickedControl = event.target;
+
+        if (clickedControl.tagName === "BUTTON") {
+            console.log("aaaaaaaaaa", clickedControl);
+        };
+
+    });
+};
 
 function formatTimeLapsed(createdAt) {
     if (!createdAt) return "";
@@ -50,19 +64,21 @@ const start = async () => {
                     showHelper: true,
                     showInput: true
                 },
-                options1: {
+                options: {
                     showButton: true,
-                    showEditButton: true,
-                    showDeleteButton: true
+                    showEditButton: false,
+                    showDeleteButton: false
                 },
                 serial: true
             }
         });
 
         table.render({
-            targetContainerId: "table-container-1",
+            targetContainerId,
             type: "simple"
         });
+
+        hookClick();
     } catch (err) {
         console.error("Error rendering v10 tables:", err);
     }
