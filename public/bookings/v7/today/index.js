@@ -1,6 +1,6 @@
 import columns from "./columns.json" with { type: "json" };
 
-const fetchUrl = "/bookings/v4/clinics/show";
+const fetchUrl = "/bookings/v4/clinics/today";
 
 function formatTimeLapsed(createdAt) {
     if (!createdAt) return "";
